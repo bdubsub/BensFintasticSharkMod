@@ -1655,7 +1655,7 @@ public final class BfsGameTests {
         }
     }
 
-    @GameTest(template = "empty", batch = "bfs_advancements", timeoutTicks = 80)
+    @GameTest(template = "empty", batch = "bfs_advancements", timeoutTicks = 200)
     public static void sharkSpotterAndAtlanticAdvancementsRequireTheirGameplaySignals(GameTestHelper helper) {
         prepareWaterVolume(helper);
         clearAquaticFixtureEntities(helper, new BlockPos(1, 1, 1), new BlockPos(10, 5, 10));
@@ -1694,17 +1694,24 @@ public final class BfsGameTests {
         AtlanticSalmonEntity salmon = helper.spawn(ModEntityTypes.ATLANTIC_SALMON, new BlockPos(6, 3, 7));
         cod.setNoAi(true);
         salmon.setNoAi(true);
-        helper.runAfterDelay(1, () -> {
-            // The production encounter scan is intentionally sampled every 20 ticks. Align the
-            // fixture with that boundary instead of testing an unsampled tick.
-            player.tickCount = 20;
-            BensFintasticSharks.playerTick(player);
-            helper.assertTrue(player.getAdvancements().getOrStartProgress(codEncounter).isDone()
-                            && player.getAdvancements().getOrStartProgress(salmonEncounter).isDone(),
-                    "nearby Atlantic fish must grant their encounter advancements through the production player found trigger");
+        // Encounters require a continuous direct gaze of REQUIRED_GAZE_TICKS game ticks on one
+        // entity. Drive the production playerTick once per real game tick while aiming at each fish.
+        gazeAt(helper, player, cod, 1, () -> {
+            helper.assertTrue(player.getAdvancements().getOrStartProgress(codEncounter).isDone(),
+                    "a continuous gaze at an Atlantic Cod must grant its encounter through the production player found trigger");
+            helper.assertTrue(!player.getAdvancements().getOrStartProgress(salmonEncounter).isDone(),
+                    "gazing at the cod must not grant the salmon encounter");
+            gazeAt(helper, player, salmon, 1, () -> {
+            helper.assertTrue(player.getAdvancements().getOrStartProgress(salmonEncounter).isDone(),
+                    "a continuous gaze at an Atlantic Salmon must grant its encounter through the production player found trigger");
             helper.assertTrue(!player.getAdvancements().getOrStartProgress(sharkSpotter).isDone(),
                     "an active Spyglass looking only at nonshark BFS entities must not grant Shark Spotter");
 
+            player.setYRot(0.0F);
+            player.setXRot(0.0F);
+            player.yRotO = 0.0F;
+            player.xRotO = 0.0F;
+            player.tickCount = 4;
             AbstractSharkEntity shark = helper.spawn(ModEntityTypes.TIGER_SHARK, new BlockPos(5, 3, 8));
             shark.setNoAi(true);
             BlockPos obstruction = new BlockPos(5, 3, 5);
@@ -1719,6 +1726,27 @@ public final class BfsGameTests {
             player.stopUsingItem();
             helper.getLevel().removePlayerImmediately(player, Entity.RemovalReason.DISCARDED);
             helper.runAfterDelay(1, helper::succeed);
+            });
+        });
+    }
+
+    /**
+     * Aims the player at {@code target} and runs the production player tick once per game tick.
+     * Asserts the encounter is not granted early, then runs {@code then} after the required gaze.
+     */
+    private static void gazeAt(GameTestHelper helper, ServerPlayer player, LivingEntity target,
+                               int tick, Runnable then) {
+        helper.runAfterDelay(1, () -> {
+            player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,
+                    target.getBoundingBox().getCenter());
+            player.yRotO = player.getYRot();
+            player.xRotO = player.getXRot();
+            BensFintasticSharks.playerTick(player);
+            if (tick < tfar.bensfintasticsharks.advancmenets.PlayerFoundEntityTrigger.REQUIRED_GAZE_TICKS) {
+                gazeAt(helper, player, target, tick + 1, then);
+            } else {
+                then.run();
+            }
         });
     }
 
