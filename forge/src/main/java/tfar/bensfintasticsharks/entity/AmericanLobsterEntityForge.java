@@ -9,6 +9,7 @@ import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.core.animation.Animation;
 import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.RawAnimation;
+import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class AmericanLobsterEntityForge extends AmericanLobsterEntity implements GeoEntity {
@@ -28,10 +29,10 @@ public class AmericanLobsterEntityForge extends AmericanLobsterEntity implements
     @Override
     public void tick() {
         super.tick();
-        if (!level().isClientSide && isSnipping() && !snipQueued) {
+        if (!level().isClientSide && isInWaterOrBubble() && isSnipping() && !snipQueued) {
             triggerAnim("controller", "snip");
             snipQueued = true;
-        } else if (!isSnipping()) {
+        } else if (!isSnipping() || !isInWaterOrBubble()) {
             snipQueued = false;
         }
     }
@@ -39,6 +40,9 @@ public class AmericanLobsterEntityForge extends AmericanLobsterEntity implements
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, "controller", 5, event -> {
+            if (!this.isInWaterOrBubble()) {
+                return PlayState.STOP;
+            }
             // Resting lobster plays idle, otherwise crawl. isMoving() returns false too
             // often between brain ticks to drive this cleanly, so we use the entity's
             // own resting flag instead.

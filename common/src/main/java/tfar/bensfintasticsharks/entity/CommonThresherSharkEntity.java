@@ -195,19 +195,7 @@ public class CommonThresherSharkEntity extends AbstractSharkEntity<CommonThreshe
 
     @Override
     protected PathNavigation createNavigation(Level pLevel) {
-        return new PitchSwimmingNavigation(this, pLevel) {
-            @Override
-            protected boolean canUpdatePath() {
-                return true;
-            }
-
-            @Override
-            protected PathFinder createPathFinder(int pMaxVisitedNodes) {
-                nodeEvaluator = new AmphibiousNodeEvaluator(true);
-                nodeEvaluator.setCanOpenDoors(false);
-                return new PathFinder(this.nodeEvaluator, pMaxVisitedNodes);
-            }
-        };
+        return new PitchSwimmingNavigation(this, pLevel);
     }
 
 

@@ -1,10 +1,10 @@
 # Dive Suit and oxygen
 
-The Dive Suit has four pieces: Dive Helmet, Dive Chestplate, Dive Leggings, and Dive Boots. Wearing all four pieces grants eligible survival and adventure players landlike movement while they are in water. Normal gravity and collision still apply. Space cannot propel a player upward through open water; a normal jump impulse is available only from solid footing, and holding Space does not repeat it. Creative, spectator, partial-suit, and out-of-water travel keep their normal movement. The suit currently has no crafting recipe.
+The Dive Suit has four pieces: Dive Helmet, Dive Chestplate, Dive Leggings, and Dive Boots. Wearing all four pieces grants eligible survival and adventure players weighted underwater movement while they are in water. Gradual underwater gravity and water drag replace sudden air-like drops, seafloor walking is slightly slower than normal land walking, and jumping gives a weighted hop from solid footing without allowing Space to swim upward in open water. Holding Space does not repeat a jump. Creative, spectator, partial-suit, and out-of-water travel keep their normal movement. The suit uses metallic iron armor equip sounds and currently has no crafting recipe.
 
 The full suit carries a saved reserve of 6,000 oxygen ticks, equal to five minutes at the default drain rate. The server drains the reserve while the player's eyes are underwater without Water Breathing. When the reserve reaches zero, vanilla drowning applies. The reserve refills by 20 ticks per game tick when the player's eyes are in breathable air. Equipping a partial suit does not reset the reserve.
 
-The color-changing oxygen bar appears only while all four pieces are equipped. It renders above the experience bar and hotbar. Its displayed amount is predicted from the latest server snapshot so the bar moves smoothly between network updates. It disappears when the full suit is removed or the player logs out.
+The color-changing oxygen bar appears only while all four pieces are equipped in survival or adventure mode; it stays hidden in creative and spectator modes. It renders above the experience bar and hotbar. Its displayed amount is predicted from the latest server snapshot (draining while submerged, refilling in air, and holding steady with Water Breathing) so the bar moves smoothly between network updates. It disappears when the full suit is removed, when switching to creative or spectator mode, or when the player logs out.
 
 ## Operator controls
 
@@ -23,4 +23,4 @@ These server commands require permission level 2:
 
 The worn model uses the supplied Dive Armor 2.0 128×128 atlas and its matching 128×128 helmet, chest, leg, and boot layer textures. The geometry maps to GeckoLib’s head, body, arm, leg, and boot slot bones so each piece follows the wearer's current humanoid pose. The lower leg meshes are split into leggings and boot segments for their separate equipment slots.
 
-The helmet shell sits around the normal player head, and both boot segments rotate about the knee together with the leggings. The renderer uses the prepared equipment pose supplied by Forge, including armor-stand poses and player crouching.
+The helmet shell sits around the normal player head, and both boot segments rotate about the knee together with the leggings. Suit body, arm, leg, and boot cubes clear Minecraft's 0.25 player outer skin layer, and the client player renderer hides covered outer skin layers (hat, jacket, sleeves, pants) while Dive Armor pieces are equipped so skin overlays never poke through the dive suit. The renderer uses the prepared equipment pose supplied by Forge, including armor-stand poses and player crouching.

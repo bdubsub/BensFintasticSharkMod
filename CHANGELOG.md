@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.0-rc.4
+
+This release candidate targets Minecraft 1.20.1 and Forge 47.2.0 and addresses Capitán Ben's RC3 feedback and suggestions.
+
+### Bug Fixes
+
+* **Shark surface breaching and stalling:** Enforced full-body submersion plus a surface clearance buffer for sharks, fixed `lowerToSwimmableDepth` to validate the full body envelope instead of a single center point, clamped upward travel near the surface so sharks level out smoothly instead of freezing, replaced legacy `AmphibiousNodeEvaluator` navigation on Great White, Great Hammerhead, Common Thresher, and Shortfin Mako with water-bound `PitchSwimmingNavigation`, and prevented initial cruise from overriding an active destination.
+* **Dive Armor oxygen bar in survival:** Fixed `DiveNetworking` sending schema `2` instead of `DiveOxygenManager.SCHEMA` (`1`), which caused clients to reject every oxygen sync packet and display a permanently full bar. Made client oxygen prediction mode-aware so it drains while submerged, refills in air, and holds steady with Water Breathing.
+* **Dive Armor oxygen bar in creative and spectator modes:** Hidden the oxygen HUD whenever the local player is in creative or spectator mode.
+* **Red screen tint removed:** Removed the underwater blood tint, bite edge vignette, and shark-grab red screen overlay while retaining the grab camera lock and movement lock.
+* **Dive Armor outer skin layer clipping:** Added a client `RenderPlayerEvent` handler to hide player outer skin layers (`hat`, `jacket`, `leftSleeve`, `rightSleeve`, `leftPants`, `rightPants`) covered by equipped Dive Armor pieces, and inflated suit body/arm/leg/boot geometry cubes past Minecraft's 0.25 outer skin layer.
+* **Spawn egg "Random variant":** Changed `BfsSpawnEggItem` Random selection to sample uniformly across every variant for the species rather than restricting to common default skins.
+* **Beached Dolphin and Lobster animations:** Stopped animation playback (`PlayState.STOP`) on Bottlenose Dolphins and American Lobsters when beached out of water on land until dedicated beached animations are supplied (dolphin breach clips remain active during water breaches).
+
+### Gameplay and Visual Tuning
+
+* **Dive Armor equip sound:** Switched Dive Armor material equip sound from leather to metallic iron (`SoundEvents.ARMOR_EQUIP_IRON`).
+* **Dive Armor underwater gravity and movement:** Tuned underwater dive physics for gradual weighted descent (`GRAVITY = 0.032`, `VERTICAL_WATER_DRAG = 0.86`, `MAX_DOWNWARD_SPEED = -0.24`), weighted jumping (`JUMP_IMPULSE = 0.37`, clearing a 1-block seafloor ledge cleanly without feeling floaty), and slightly slower seafloor walking (~80% of normal land walking speed).
+* **Great White Shark sprint speed:** Confirmed RC3 defaults matched `speed 3.0 3.0`, `sprint 1.8 2.0`, `tilt 45 45 60`, and raised default sprint multipliers to `1.9 2.2`.
+* **Bloody bit particles and blood trails:** Reduced bloody bit particle and fatal remains sizes while increasing particle counts (`particle_count = 14`, `particle_scale = 0.45`, `remains_count = 5`, `remains_scale = 0.48`), and made blood trails denser, longer-lasting, and easier to follow (`wound_scale = 0.85`, `wound_lifetime = 140`, fuller mist plumes plus trailing blood droplets).
+* **Distinctive skin variant text colors:** Color-coded spawn egg variant text in both chat cycle messages and item tooltips across all 16 variant species — Gray for default skins, Light Red for rare skins (albino, melanistic, sandy, rare lobster), Gold for easter egg skins (Specimen-8, Deep Blue, Zippy), and Aqua for Random.
+
 ## RC2 Tilt Testing Update
 
 * Added `/bfs debug settilt` for separate upward and downward angle limits and a turn rate in degrees per second. It applies during normal swimming and pursuit.

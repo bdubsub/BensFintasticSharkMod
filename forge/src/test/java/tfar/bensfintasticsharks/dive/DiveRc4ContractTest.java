@@ -1,0 +1,61 @@
+package tfar.bensfintasticsharks.dive;
+
+import org.junit.jupiter.api.Test;
+import tfar.bensfintasticsharks.client.DiveClientState;
+import tfar.bensfintasticsharks.network.DiveOxygenPayload;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class DiveRc4ContractTest {
+
+    @Test
+    void oxygenPayloadAcceptsCurrentManagerSchema() {
+        DiveOxygenPayload current = new DiveOxygenPayload(DiveOxygenManager.SCHEMA, 1L, 5900,
+                true, "seabed", "protected", DiveOxygenManager.DEFAULT_DRAIN_TICKS_PER_SECOND);
+        assertTrue(current.isSupported());
+
+        DiveOxygenPayload mismatched = new DiveOxygenPayload(DiveOxygenManager.SCHEMA + 1, 1L, 5900,
+                true, "seabed", "protected", DiveOxygenManager.DEFAULT_DRAIN_TICKS_PER_SECOND);
+        assertFalse(mismatched.isSupported());
+    }
+
+    @Test
+    void clientOxygenPredictionOnlyDrainsWhenSubmergedAndRefillsInAir() {
+        var submerged = new DiveClientState.Snapshot(1L, 5000, true, "seabed", "protected", 20, 100L);
+        assertEquals(4990, submerged.estimatedRemainingTicks(110L));
+
+        var refilling = new DiveClientState.Snapshot(2L, 5000, false, "vanilla", "air", 20, 100L);
+        assertEquals(5200, refilling.estimatedRemainingTicks(110L));
+
+        var fullInAir = new DiveClientState.Snapshot(3L, 6000, false, "vanilla", "air", 20, 100L);
+        assertEquals(6000, fullInAir.estimatedRemainingTicks(200L));
+
+        var waterBreathing = new DiveClientState.Snapshot(4L, 4000, true, "seabed", "external_breathing", 20, 100L);
+        assertEquals(4000, waterBreathing.estimatedRemainingTicks(200L));
+
+        var empty = new DiveClientState.Snapshot(5L, 0, true, "seabed", "empty", 20, 100L);
+        assertEquals(0, empty.estimatedRemainingTicks(200L));
+    }
+
+    @Test
+    void weightedUnderwaterPhysicsAreGradualSlowerThanLandAndClearOneBlockLedge() {
+        assertTrue(DiveTravelController.GRAVITY > 0.0D && DiveTravelController.GRAVITY < 0.05D);
+        assertTrue(DiveTravelController.MAX_DOWNWARD_SPEED >= -0.30D && DiveTravelController.MAX_DOWNWARD_SPEED < -0.15D);
+        assertTrue(DiveTravelController.GROUND_ACCELERATION < 0.21600002F);
+
+        // Simulate jump apex height on seafloor to verify a 1-block step remains clearable without feeling floaty.
+        double y = 0.0D;
+        double vy = DiveTravelController.JUMP_IMPULSE;
+        double peak = 0.0D;
+        for (int tick = 0; tick < 20; tick++) {
+            y += vy;
+            peak = Math.max(peak, y);
+            vy = Math.max((vy * DiveTravelController.VERTICAL_WATER_DRAG) - DiveTravelController.GRAVITY,
+                    DiveTravelController.MAX_DOWNWARD_SPEED);
+            if (vy <= 0.0D) break;
+        }
+        assertTrue(peak > 1.05D && peak < 1.35D, "weighted dive jump peak should clear 1 block without floating: " + peak);
+    }
+}

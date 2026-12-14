@@ -1,20 +1,17 @@
 package tfar.bensfintasticsharks.client;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.Input;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraftforge.client.event.MovementInputUpdateEvent;
-import net.minecraftforge.client.event.RenderGuiEvent;
 import net.minecraftforge.client.event.ViewportEvent;
-import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import tfar.bensfintasticsharks.entity.SharkGrabber;
 
 /**
- * 0.18 — client-side polish for the shark grab/thrash:
+ * Client-side polish for the shark grab/thrash:
  *
  * <ul>
  *   <li><b>Camera/model lock:</b> while the local player is held in a shark's jaws
@@ -23,27 +20,11 @@ import tfar.bensfintasticsharks.entity.SharkGrabber;
  *       that's thrashing them, so the camera whips around with the thrash instead
  *       of the player free-looking out of the animation. Movement keys (including
  *       sneak-to-dismount) are zeroed for the duration.</li>
- *   <li><b>Red tint:</b> a translucent red overlay ramps in on grab and fades out
- *       over ~1.5s after the shark lets go. Ben's "would it look cool or cringy"
- *       experiment — intensity lives in {@link #MAX_ALPHA} for easy tuning.</li>
  * </ul>
  *
  * The grab timer is a synced entity-data value, so no extra networking is needed.
  */
 public class GrabClientHandler {
-
-    /** Peak overlay opacity (0-1). Kept subtle so the screen stays readable. */
-    private static final float MAX_ALPHA = 0.30f;
-    /** Overlay strength 0..1 — client-frame state, ramps in fast and fades out slow. */
-    private static float redness;
-
-    @SubscribeEvent
-    public void onClientTick(TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) return;
-        boolean grabbed = grabbingShark(Minecraft.getInstance().player) != null;
-        // ~4 ticks to full red on grab; ~30 ticks (1.5s) to fade after release.
-        redness = grabbed ? Math.min(1f, redness + 0.25f) : Math.max(0f, redness - 0.035f);
-    }
 
     @SubscribeEvent
     public void onMovementInput(MovementInputUpdateEvent event) {
@@ -95,15 +76,6 @@ public class GrabClientHandler {
             event.setYaw(yaw);
             event.setPitch(pitch);
         }
-    }
-
-    @SubscribeEvent
-    public void onRenderGui(RenderGuiEvent.Post event) {
-        if (redness <= 0f) return;
-        GuiGraphics gui = event.getGuiGraphics();
-        int alpha = (int) (redness * MAX_ALPHA * 255.0f);
-        if (alpha <= 0) return;
-        gui.fill(0, 0, gui.guiWidth(), gui.guiHeight(), (alpha << 24) | 0xC00000);
     }
 
     /**

@@ -1,8 +1,8 @@
 # Gore effects and controls
 
-Gore adds short-lived blood effects when a BFS shark damages a living target. Every hit creates an animated blood mist, and underwater hits briefly tint the nearby player's underwater view red. When the local player is bitten, a fading red vignette appears around the screen edges. Nonfatal hits leave a temporary trail of detached blood mist behind the moving target. Fatal hits create a wider, slower-fading spray and may leave temporary visual remains. These effects do not alter damage, prey loot, entity persistence, or server gameplay. Blood size and spread scale with the target’s dimensions, so small fish produce smaller effects than large mobs. Underwater effects remain beneath the water surface, including the corners of rotated particle sprites.
+Gore adds short-lived blood effects when a BFS shark damages a living target. Every hit creates an animated blood mist and a spray of compact bloody bit particles. Nonfatal hits leave a dense, lingering trail of detached blood mist and droplets behind the moving target so wounded prey is easy to track. Fatal hits create a wider, slower-fading spray and leave smaller temporary visual remains. Red screen tint overlays have been removed. These effects do not alter damage, prey loot, entity persistence, or server gameplay. Blood size and spread scale with the target’s dimensions, so small fish produce smaller effects than large mobs. Underwater effects remain beneath the water surface, including the corners of rotated particle sprites.
 
-The event changes the amount of blood: a normal bite makes a small effect, thrash damage makes a heavier one, release makes a larger burst, and a kill sprays blood through a wider area. With the default tuning these tiers use 2, 6, 16, and 24 splatter particles, respectively; the animated mist count follows the same tiers and spreads farther for releases and kills. Fatal effects fade over 96 ticks by default. Water hits make the mist denser and activate the temporary red underwater tint. Trail particles stay where they were emitted and fade as the target moves away. Each target has one trail, refreshed by later hits, lasting up to ten seconds; death, removal, teleportation, disconnect, or turning gore off clears its emitter. Fatal remains use a spaced layout.
+The event changes the amount of blood: a normal bite makes a small effect, thrash damage makes a heavier one, release makes a larger burst, and a kill sprays blood through a wider area. With the default tuning these tiers use 4, 11, 28, and 42 bloody bit particles, respectively; the animated mist count follows the same tiers and spreads farther for releases and kills. Fatal effects fade over 112 ticks by default. Water hits make the mist denser. Trail particles stay where they were emitted and fade over several seconds as the target moves away. Each target has one trail, refreshed by later hits, lasting up to twelve seconds; death, removal, teleportation, disconnect, or turning gore off clears its emitter. Fatal remains use a spaced layout of five smaller tissue bits.
 
 `particle_count` is the base count used to size all four tiers. Zero suppresses splatter, droplets, and mist. `particle_scale` and `particle_lifetime` also scale each tier, while the trail and remains settings continue to tune those effects independently.
 
@@ -30,13 +30,13 @@ Counts and lifetimes require whole numbers. A rejected value leaves all settings
 
 | Field | Default | Allowed range |
 |---|---:|---:|
-| `particle_count` | 8 | 0–64 |
-| `particle_scale` | 0.8 | 0.1–4.0 |
-| `particle_lifetime` | 24 ticks | 1–1,200 ticks |
-| `wound_scale` | 0.75 | 0.1–4.0 |
-| `wound_lifetime` | 80 ticks | 1–1,200 ticks |
-| `remains_count` | 2 | 0–32 |
-| `remains_scale` | 1.0 | 0.1–4.0 |
+| `particle_count` | 14 | 0–64 |
+| `particle_scale` | 0.45 | 0.1–4.0 |
+| `particle_lifetime` | 28 ticks | 1–1,200 ticks |
+| `wound_scale` | 0.85 | 0.1–4.0 |
+| `wound_lifetime` | 140 ticks | 1–1,200 ticks |
+| `remains_count` | 5 | 0–32 |
+| `remains_scale` | 0.48 | 0.1–4.0 |
 | `remains_lifetime` | 120 ticks | 1–6,000 ticks |
 
 The server sends these visual parameters with nearby hit cues. Each receiving client then applies its own saved gore preference. Server tuning never enables effects for a client that has turned them off.

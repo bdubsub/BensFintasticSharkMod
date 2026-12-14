@@ -33,7 +33,7 @@ class GoreDebugSettingsTest {
         GoreDebugSettings.set("particle_count", 0);
         GoreDebugSettings.set("remains_scale", 3.5);
         GoreDebugSettings.reset();
-        assertEquals(new GoreDebugSettings.Settings(8, 0.8F, 24, 0.75F, 80, 2, 1.0F, 120),
+        assertEquals(new GoreDebugSettings.Settings(14, 0.45F, 28, 0.85F, 140, 5, 0.48F, 120),
                 GoreDebugSettings.current());
     }
 }

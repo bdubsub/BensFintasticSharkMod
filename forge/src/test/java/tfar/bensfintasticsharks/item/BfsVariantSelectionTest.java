@@ -1,10 +1,12 @@
 package tfar.bensfintasticsharks.item;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.util.RandomSource;
 import org.junit.jupiter.api.Test;
 import tfar.bensfintasticsharks.entity.BfsVariantHolder;
 
-import java.util.Set;
+import java.util.HashMap;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -20,12 +22,11 @@ class BfsVariantSelectionTest {
     }
 
     @Test
-    void randomVariantSelectionExcludesRareChoicesAndSamplesRemainingChoicesUniformly() {
-        Set<Integer> common = Set.of(1, 4);
+    void randomVariantSelectionSamplesEveryVariantIncludingRareAndEasterEggSkins() {
         BfsVariantHolder holder = new BfsVariantHolder() {
             @Override
             public int bfsVariantCount() {
-                return 5;
+                return 7;
             }
 
             @Override
@@ -34,20 +35,48 @@ class BfsVariantSelectionTest {
 
             @Override
             public boolean isCommonBfsVariant(int id) {
-                return common.contains(id);
+                return id <= 2;
             }
         };
 
         RandomSource random = RandomSource.create(0xB5F5L);
-        int oneCount = 0;
-        int fourCount = 0;
-        for (int i = 0; i < 20_000; i++) {
-            int selected = holder.randomCommonBfsVariantId(random);
-            assertTrue(common.contains(selected), "Random must never choose rare variant " + selected);
-            if (selected == 1) oneCount++;
-            if (selected == 4) fourCount++;
+        Map<Integer, Integer> counts = new HashMap<>();
+        for (int i = 0; i < 21_000; i++) {
+            int selected = holder.randomBfsVariantId(random);
+            assertTrue(selected >= 0 && selected < 7, "selected out of range: " + selected);
+            counts.merge(selected, 1, Integer::sum);
         }
-        assertTrue(Math.abs(oneCount - fourCount) < 500,
-                "eligible variants should be sampled evenly: " + oneCount + " vs " + fourCount);
+        for (int id = 0; id < 7; id++) {
+            int count = counts.getOrDefault(id, 0);
+            assertTrue(count > 2_500 && count < 3_500,
+                    "variant " + id + " should be sampled uniformly, got " + count);
+        }
+    }
+
+    @Test
+    void variantColorsMatchRarityTiers() {
+        var def = BfsSpawnEggItem.VariantRarity.DEFAULT;
+        var rare = BfsSpawnEggItem.VariantRarity.RARE;
+        var egg = BfsSpawnEggItem.VariantRarity.EASTER_EGG;
+        var greatWhite = new BfsSpawnEggItem.VariantRarity[]{def, def, def, rare, rare, egg, egg};
+        var thresher = new BfsSpawnEggItem.VariantRarity[]{def, rare, rare, egg};
+        var lobster = new BfsSpawnEggItem.VariantRarity[]{def, def, def, rare, rare};
+
+        assertEquals(ChatFormatting.GRAY, BfsSpawnEggItem.variantColor(0, greatWhite));
+        assertEquals(ChatFormatting.GRAY, BfsSpawnEggItem.variantColor(2, greatWhite));
+        assertEquals(ChatFormatting.RED, BfsSpawnEggItem.variantColor(3, greatWhite));
+        assertEquals(ChatFormatting.RED, BfsSpawnEggItem.variantColor(4, greatWhite));
+        assertEquals(ChatFormatting.GOLD, BfsSpawnEggItem.variantColor(5, greatWhite));
+        assertEquals(ChatFormatting.GOLD, BfsSpawnEggItem.variantColor(6, greatWhite));
+        assertEquals(ChatFormatting.AQUA, BfsSpawnEggItem.variantColor(BfsSpawnEggItem.RANDOM_VARIANT, greatWhite));
+
+        assertEquals(ChatFormatting.GRAY, BfsSpawnEggItem.variantColor(0, thresher));
+        assertEquals(ChatFormatting.RED, BfsSpawnEggItem.variantColor(1, thresher));
+        assertEquals(ChatFormatting.RED, BfsSpawnEggItem.variantColor(2, thresher));
+        assertEquals(ChatFormatting.GOLD, BfsSpawnEggItem.variantColor(3, thresher));
+
+        assertEquals(ChatFormatting.GRAY, BfsSpawnEggItem.variantColor(2, lobster));
+        assertEquals(ChatFormatting.RED, BfsSpawnEggItem.variantColor(3, lobster));
+        assertEquals(ChatFormatting.RED, BfsSpawnEggItem.variantColor(4, lobster));
     }
 }

@@ -42,6 +42,9 @@ public final class BfsDiveGameTests {
         Player player = makePlayer(helper, new BlockPos(3, 3, 3));
         equipFullSuit(player);
         helper.runAfterDelay(10, () -> {
+            helper.assertTrue(tfar.bensfintasticsharks.item.DiveArmorMaterial.DIVE.getEquipSound()
+                            == net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_IRON,
+                    "dive armor must use the iron metallic equip sound");
             player.tick();
             DiveSuitEligibility.Result result = DiveSuitEligibility.evaluate(player);
             helper.assertTrue(result.eligible(),
@@ -53,12 +56,22 @@ public final class BfsDiveGameTests {
             ((LivingEntityJumpingAccessor) player).bfs$setJumping(false);
             helper.assertTrue(DiveTravelController.apply(player, Vec3.ZERO),
                     "eligible player travel must be owned by the dive controller");
-            helper.assertTrue(player.getDeltaMovement().y <= -0.07D
-                            && player.getDeltaMovement().y >= -0.09D,
-                    "dive travel must apply normal land gravity when no jump is pressed, y="
+            helper.assertTrue(player.getDeltaMovement().y < -0.02D
+                            && player.getDeltaMovement().y > -0.04D,
+                    "dive travel must apply gradual weighted underwater gravity when no jump is pressed, y="
                             + player.getDeltaMovement().y + ", pos=" + player.position()
                             + ", onGround=" + player.onGround() + ", inWater=" + player.isInWater()
                             + ", block=" + player.level().getBlockState(player.blockPosition()));
+
+            for (int tick = 0; tick < 30; tick++) {
+                player.setPos(helper.absolutePos(new BlockPos(3, 8, 3)).getCenter());
+                player.setOnGround(false);
+                DiveTravelController.apply(player, Vec3.ZERO);
+            }
+            helper.assertTrue(player.getDeltaMovement().y >= DiveTravelController.MAX_DOWNWARD_SPEED - 1.0E-6D
+                            && player.getDeltaMovement().y < -0.15D,
+                    "weighted underwater descent must cap smoothly instead of dropping like air, y="
+                            + player.getDeltaMovement().y);
 
             player.setOnGround(false);
             ((LivingEntityJumpingAccessor) player).bfs$setJumping(true);
@@ -162,6 +175,9 @@ public final class BfsDiveGameTests {
         Player player = makePlayer(helper, new BlockPos(3, 3, 3));
         equipFullSuit(player);
         helper.runAfterDelay(10, () -> {
+            helper.assertTrue(tfar.bensfintasticsharks.item.DiveArmorMaterial.DIVE.getEquipSound()
+                            == net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_IRON,
+                    "dive armor must use the iron metallic equip sound");
             player.tick();
             for (int tick = 0; tick < DiveOxygenManager.MAX_RESERVE_TICKS; tick++) {
                 player.tickCount = tick + 1;

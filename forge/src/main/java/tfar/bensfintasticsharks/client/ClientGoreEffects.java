@@ -39,8 +39,8 @@ public final class ClientGoreEffects {
         if (minecraft.player.distanceToSqr(impact.x(), impact.y(), impact.z()) > 48.0D * 48.0D) return;
 
         Entity target = level.getEntity(impact.targetEntityId());
-        boolean waterImpact = BfsBloodOverlay.recordImpact(level, impact.targetEntityId(),
-                impact.x(), impact.y(), impact.z()) || target != null && target.isInWater();
+        boolean waterImpact = level.getFluidState(BlockPos.containing(impact.x(), impact.y(), impact.z()))
+                .is(FluidTags.WATER) || (target != null && target.isInWater());
         GoreImpactProfile profile = GoreImpactProfile.forKind(impact.kind(), impact.settings());
         if (target != null) profile = profile.forTarget(target.getBbWidth(), target.getBbHeight());
         RandomSource random = level.random;
@@ -58,12 +58,18 @@ public final class ClientGoreEffects {
             level.addParticle(splatter, impact.x(), impact.y(), impact.z(), 0.0D, 0.0D, 0.0D);
 
             float dropletSize = GoreParticle.dropletSize(profile.particleScale());
-            List<GoreParticleLayout.Offset> droplets = GoreParticleLayout.separatedOffsets(
+            List<GoreParticleLayout.Offset> bits = GoreParticleLayout.separatedOffsets(
                     profile.particleCount() - 1, centerSize, dropletSize, PARTICLE_GAP, phase);
-            for (GoreParticleLayout.Offset offset : droplets) {
+            for (int index = 0; index < bits.size(); index++) {
+                GoreParticleLayout.Offset offset = bits.get(index);
                 Vec3 displacement = cameraRight.scale(offset.right()).add(cameraUp.scale(offset.up()));
-                Vec3 outwardVelocity = displacement.normalize().scale(0.02D);
-                level.addParticle(ModGoreParticles.BLOOD_DROP.get(), impact.x() + displacement.x,
+                Vec3 outwardVelocity = displacement.lengthSqr() > 1.0E-8D
+                        ? displacement.normalize().scale(0.025D + random.nextDouble() * 0.025D)
+                        : Vec3.ZERO;
+                SimpleParticleType bitType = (index % 3 == 0)
+                        ? (random.nextBoolean() ? ModGoreParticles.BLOOD_SPLATTER.get() : ModGoreParticles.BLOOD_SPLATTER_DARK.get())
+                        : ModGoreParticles.BLOOD_DROP.get();
+                level.addParticle(bitType, impact.x() + displacement.x,
                         impact.y() + displacement.y, impact.z() + displacement.z,
                         outwardVelocity.x, outwardVelocity.y, outwardVelocity.z);
             }
@@ -88,7 +94,7 @@ public final class ClientGoreEffects {
                 TRAILS.remove(TRAILS.keySet().iterator().next());
             }
             TRAILS.put(target.getId(), new BloodTrail(target, target.position(), profile,
-                    level.getGameTime() + Math.min(200, profile.woundLifetime())));
+                    level.getGameTime() + Math.min(240, profile.woundLifetime())));
         } else {
             TRAILS.remove(impact.targetEntityId());
         }
@@ -127,16 +133,35 @@ public final class ClientGoreEffects {
             }
             if (level.getGameTime() % 2 == 0) {
                 GoreImpactProfile profile = trail.profile;
-                int count = Math.min(8, Math.max(1, (int) Math.ceil(distance / 0.15D)));
+                RandomSource random = level.random;
+                int count = Math.min(10, Math.max(2, (int) Math.ceil(distance / 0.12D)));
+                int trailLifetime = Math.min(90, Math.max(50, profile.woundLifetime() / 2));
+                float mistScale = profile.woundScale() * 0.65F;
                 for (int index = 1; index <= count; index++) {
                     Vec3 point = trail.previous.lerp(current, index / (double) count)
                             .add(0.0D, target.getBbHeight() * 0.4D, 0.0D);
                     boolean water = target.isInWater() || level.getFluidState(BlockPos.containing(point)).is(FluidTags.WATER);
-                    GoreParticle.configure(new GoreParticle.Tuning(profile.woundScale() * 0.35F,
-                            Math.min(30, profile.particleLifetime()), profile.woundScale(), profile.woundLifetime(),
+                    GoreParticle.configure(new GoreParticle.Tuning(mistScale,
+                            trailLifetime, profile.woundScale(), profile.woundLifetime(),
                             profile.remainsScale(), profile.remainsLifetime(), water));
-                    level.addParticle(ModGoreParticles.BLOOD_MIST.get(), point.x, point.y, point.z,
-                            0.0D, water ? 0.0D : -0.015D, 0.0D);
+                    for (int puff = 0; puff < 2; puff++) {
+                        double jx = (random.nextDouble() - 0.5D) * 0.22D;
+                        double jy = (random.nextDouble() - 0.5D) * 0.18D;
+                        double jz = (random.nextDouble() - 0.5D) * 0.22D;
+                        level.addParticle(ModGoreParticles.BLOOD_MIST.get(),
+                                point.x + jx, point.y + jy, point.z + jz,
+                                0.0D, water ? 0.0D : -0.015D, 0.0D);
+                    }
+                    if (index % 2 == 1) {
+                        GoreParticle.configure(new GoreParticle.Tuning(profile.particleScale() * 0.75F,
+                                Math.min(60, trailLifetime), profile.woundScale(), profile.woundLifetime(),
+                                profile.remainsScale(), profile.remainsLifetime(), water));
+                        level.addParticle(ModGoreParticles.BLOOD_DROP.get(),
+                                point.x + (random.nextDouble() - 0.5D) * 0.16D,
+                                point.y + (random.nextDouble() - 0.5D) * 0.12D,
+                                point.z + (random.nextDouble() - 0.5D) * 0.16D,
+                                0.0D, water ? -0.004D : -0.02D, 0.0D);
+                    }
                 }
                 trail.previous = current;
             }

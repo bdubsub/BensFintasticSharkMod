@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GoreImpactProfileTest {
     private static final GoreDebugSettings.Settings DEFAULTS =
-            new GoreDebugSettings.Settings(8, 0.8F, 24, 0.75F, 80, 2, 1.0F, 120);
+            new GoreDebugSettings.Settings(14, 0.45F, 28, 0.85F, 140, 5, 0.48F, 120);
 
     @Test
     void damageKindDistinguishesBitesThrashAndKills() {
@@ -23,14 +23,14 @@ class GoreImpactProfileTest {
         GoreImpactProfile release = GoreImpactProfile.forKind(GoreImpactKind.THRASH_RELEASE, DEFAULTS);
         GoreImpactProfile fatal = GoreImpactProfile.forKind(GoreImpactKind.FATAL, DEFAULTS);
 
-        assertEquals(2, bite.particleCount());
-        assertEquals(2, bite.mistCount());
-        assertEquals(6, thrash.particleCount());
-        assertEquals(16, release.particleCount());
-        assertEquals(16, release.mistCount());
-        assertEquals(24, fatal.particleCount());
-        assertEquals(24, fatal.mistCount());
-        assertEquals(96, fatal.particleLifetime());
+        assertEquals(4, bite.particleCount());
+        assertEquals(4, bite.mistCount());
+        assertEquals(11, thrash.particleCount());
+        assertEquals(28, release.particleCount());
+        assertEquals(28, release.mistCount());
+        assertEquals(42, fatal.particleCount());
+        assertEquals(42, fatal.mistCount());
+        assertEquals(112, fatal.particleLifetime());
         assertEquals(DEFAULTS.remainsCount(), fatal.remainsCount());
         assertEquals(0, release.remainsCount());
     }

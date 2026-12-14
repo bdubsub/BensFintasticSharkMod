@@ -207,19 +207,7 @@ public class ShortfinMakoSharkEntity extends AbstractSharkEntity<ShortfinMakoSha
 
     @Override
     protected @NotNull PathNavigation createNavigation(@NotNull Level pLevel) {
-        return new PitchSwimmingNavigation(this, pLevel) {
-            @Override
-            protected boolean canUpdatePath() {
-                return true;
-            }
-
-            @Override
-            protected @NotNull PathFinder createPathFinder(int pMaxVisitedNodes) {
-                nodeEvaluator = new AmphibiousNodeEvaluator(true);
-                nodeEvaluator.setCanOpenDoors(false);
-                return new PathFinder(this.nodeEvaluator, pMaxVisitedNodes);
-            }
-        };
+        return new PitchSwimmingNavigation(this, pLevel);
     }
 
     @Override

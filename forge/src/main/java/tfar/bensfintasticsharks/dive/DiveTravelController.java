@@ -13,11 +13,15 @@ public final class DiveTravelController {
 
     private static final String JUMP_LATCH = "bfs_dive_jump_latched";
     private static final String MODE_ACTIVE = "bfs_dive_mode_active";
-    private static final float GROUND_ACCELERATION = 0.21600002F;
-    private static final float AIR_ACCELERATION = 0.02F;
-    private static final double GRAVITY = 0.08D;
-    private static final double JUMP_IMPULSE = 0.42D;
-    private static final double MAX_DOWNWARD_SPEED = -3.92D;
+    // Slightly slower than normal land walking (~80%) for heavy diving-suit weight on the seafloor.
+    public static final float GROUND_ACCELERATION = 0.1728F;
+    public static final float AIR_ACCELERATION = 0.015F;
+    // Gradual weighted underwater gravity paired with water drag so descent is smooth instead of a sudden drop.
+    public static final double GRAVITY = 0.032D;
+    public static final double VERTICAL_WATER_DRAG = 0.86D;
+    public static final double JUMP_IMPULSE = 0.37D;
+    public static final double MAX_DOWNWARD_SPEED = -0.24D;
+    private static final float AIR_HORIZONTAL_FRICTION = 0.86F;
 
     private DiveTravelController() {
     }
@@ -68,11 +72,11 @@ public final class DiveTravelController {
         if (player.onGround() && afterMove.y < 0.0D) {
             vertical = 0.0D;
         } else if (!player.isNoGravity()) {
-            vertical = afterMove.y * 0.98D;
+            vertical = Math.max(afterMove.y * VERTICAL_WATER_DRAG, MAX_DOWNWARD_SPEED);
         } else {
             vertical = afterMove.y;
         }
-        float horizontalFriction = player.onGround() ? blockFriction * 0.91F : 0.91F;
+        float horizontalFriction = player.onGround() ? blockFriction * 0.91F : AIR_HORIZONTAL_FRICTION;
         player.setDeltaMovement(afterMove.x * horizontalFriction, vertical, afterMove.z * horizontalFriction);
         player.calculateEntityAnimation(false);
         if (player instanceof ServerPlayer serverPlayer) {

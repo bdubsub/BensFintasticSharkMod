@@ -39,4 +39,28 @@ class DiveArmorGeometryTest {
         assertEquals(2, boots);
         assertTrue(helmet);
     }
+
+    @Test
+    void suitLimbAndBodyCubesClearPlayerOuterSkinLayer() throws Exception {
+        Path geometry = Path.of("../common/src/main/resources/assets/bensfintasticsharks/geo/item/armor/dive_armor.geo.json");
+        JsonObject model = JsonParser.parseString(Files.readString(geometry)).getAsJsonObject()
+                .getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject();
+        int checked = 0;
+        for (var element : model.getAsJsonArray("bones")) {
+            JsonObject bone = element.getAsJsonObject();
+            String name = bone.get("name").getAsString();
+            if (!bone.has("cubes")) continue;
+            if (name.equals("armorBody") || name.endsWith("Arm") || name.endsWith("Leg") || name.endsWith("Boot")) {
+                for (var cubeEl : bone.getAsJsonArray("cubes")) {
+                    JsonObject cube = cubeEl.getAsJsonObject();
+                    if (!cube.has("inflate")) continue;
+                    double inflate = cube.get("inflate").getAsDouble();
+                    assertTrue(inflate > 0.25D,
+                            name + " suit cube inflate " + inflate + " must exceed player 0.25 outer skin layer");
+                    checked++;
+                }
+            }
+        }
+        assertEquals(19, checked);
+    }
 }

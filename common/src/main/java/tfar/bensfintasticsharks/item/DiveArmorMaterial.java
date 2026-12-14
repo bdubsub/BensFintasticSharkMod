@@ -1,12 +1,13 @@
 package tfar.bensfintasticsharks.item;
 
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.ArmorMaterials;
 import net.minecraft.world.item.crafting.Ingredient;
 
-/** Leather tier material for the non recipe dive suit. */
+/** Leather tier material for the non recipe dive suit with metallic iron/copper equip sound. */
 public final class DiveArmorMaterial implements ArmorMaterial {
     public static final ArmorMaterial DIVE = new DiveArmorMaterial();
 
@@ -30,7 +31,7 @@ public final class DiveArmorMaterial implements ArmorMaterial {
 
     @Override
     public SoundEvent getEquipSound() {
-        return ArmorMaterials.LEATHER.getEquipSound();
+        return SoundEvents.ARMOR_EQUIP_IRON;
     }
 
     @Override

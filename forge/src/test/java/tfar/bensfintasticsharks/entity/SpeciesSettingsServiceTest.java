@@ -98,7 +98,7 @@ class SpeciesSettingsServiceTest {
                 Map.entry("common_thresher_shark", List.of(4.0D, 5.0D, 1.3D, 1.7D)),
                 Map.entry("great_hammerhead_shark", List.of(5.0D, 6.0D, 1.3D, 1.8D)),
                 Map.entry("shortfin_mako_shark", List.of(5.0D, 5.0D, 1.6D, 2.0D)),
-                Map.entry("great_white_shark", List.of(3.0D, 3.0D, 1.8D, 2.0D)),
+                Map.entry("great_white_shark", List.of(3.0D, 3.0D, 1.9D, 2.2D)),
                 Map.entry("atlantic_cod", List.of(6.0D, 6.0D, 1.2D, 1.6D)),
                 Map.entry("atlantic_salmon", List.of(6.0D, 6.0D, 1.2D, 1.6D)));
 

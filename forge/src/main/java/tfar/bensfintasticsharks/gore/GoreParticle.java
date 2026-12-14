@@ -11,8 +11,8 @@ import net.minecraft.util.Mth;
 
 public final class GoreParticle extends TextureSheetParticle {
     public enum Role { PARTICLE, DROPLET, MIST, WOUND, REMAINS }
-    private static final float DROPLET_SCALE_RATIO = 0.18F;
-    private static volatile Tuning tuning = new Tuning(0.8F, 24, 0.75F, 80, 1.0F, 120, false);
+    private static final float DROPLET_SCALE_RATIO = 0.42F;
+    private static volatile Tuning tuning = new Tuning(0.45F, 28, 0.85F, 140, 0.48F, 120, false);
 
     private final SpriteSet sprites;
     private final float baseAlpha;
@@ -96,7 +96,7 @@ public final class GoreParticle extends TextureSheetParticle {
             float size = switch (role) {
                 case PARTICLE -> current.particleScale;
                 case DROPLET -> dropletSize(current.particleScale);
-                case MIST -> current.particleScale * 0.7F;
+                case MIST -> current.particleScale * 1.15F;
                 case WOUND -> dropletSize(current.woundScale);
                 case REMAINS -> current.remainsScale;
             };
@@ -113,7 +113,7 @@ public final class GoreParticle extends TextureSheetParticle {
                 if (center < y) velocityY = Math.min(0.0D, velocityY);
                 y = center;
             }
-            float opacity = role == Role.MIST ? 0.42F : 1.0F;
+            float opacity = role == Role.MIST ? 0.58F : 1.0F;
             return new GoreParticle(level, x, y, z, velocityX, velocityY, velocityZ,
                     sprites, size, life, gravity, opacity, current.underwater);
         }

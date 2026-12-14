@@ -664,7 +664,7 @@ public final class SpeciesSettingsService {
             case "sandtiger_shark" -> new MovementDefaults(3.0D, 4.0D, 1.2D, 1.6D);
             case "common_thresher_shark" -> new MovementDefaults(4.0D, 5.0D, 1.3D, 1.7D);
             case "shortfin_mako_shark" -> new MovementDefaults(5.0D, 5.0D, 1.6D, 2.0D);
-            case "great_white_shark" -> new MovementDefaults(3.0D, 3.0D, 1.8D, 2.0D);
+            case "great_white_shark" -> new MovementDefaults(3.0D, 3.0D, 1.9D, 2.2D);
             case "atlantic_cod", "atlantic_salmon" -> new MovementDefaults(6.0D, 6.0D, 1.2D, 1.6D);
             default -> new MovementDefaults(defaultHorizontalSpeed(profile.family()), defaultVerticalSpeed(profile.family()),
                     1.2D, 1.5D);

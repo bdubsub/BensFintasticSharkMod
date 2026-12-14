@@ -8,7 +8,7 @@ Use these operator commands together when tuning Oceanic Whitetip movement. The 
 /bfs debug settilt oceanic_whitetip_shark 45 45 60
 ```
 
-These are the RC3 defaults for the ten species Ben tuned. They load automatically; the commands above are examples for session overrides.
+These are the RC4 defaults for the ten species Ben tuned. They load automatically; the commands above are examples for session overrides.
 
 | Species | Horizontal / vertical speed | Horizontal / vertical sprint | Up / down tilt, turn rate |
 |---|---:|---:|---:|
@@ -19,7 +19,7 @@ These are the RC3 defaults for the ten species Ben tuned. They load automaticall
 | Common Thresher Shark | 4 / 5 | 1.3 / 1.7 | 45° / 45°, 60°/s |
 | Great Hammerhead Shark | 5 / 6 | 1.3 / 1.8 | 45° / 45°, 60°/s |
 | Shortfin Mako | 5 / 5 | 1.6 / 2.0 | 45° / 45°, 60°/s |
-| Great White Shark | 3 / 3 | 1.8 / 2.0 | 45° / 45°, 60°/s |
+| Great White Shark | 3 / 3 | 1.9 / 2.2 | 45° / 45°, 60°/s |
 | Atlantic Cod | 6 / 6 | 1.2 / 1.6 | 45° / 45°, 60°/s |
 | Atlantic Salmon | 6 / 6 | 1.2 / 1.6 | 45° / 45°, 60°/s |
 

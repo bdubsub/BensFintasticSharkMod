@@ -497,7 +497,7 @@ public abstract class AbstractSharkEntity<T extends AbstractSharkEntity<T>> exte
         }
 
         if (!startedInitialCruise && tickCount <= 40 && tickCount % 4 == 0 && tgt == null && isInWater()
-                && moveControl instanceof SharkSwimmingMoveControl control) {
+                && moveControl instanceof SharkSwimmingMoveControl control && !control.hasWanted()) {
             Vec3 destination = control.initialCruiseDestination();
             if (destination != null) {
                 startedInitialCruise = true;

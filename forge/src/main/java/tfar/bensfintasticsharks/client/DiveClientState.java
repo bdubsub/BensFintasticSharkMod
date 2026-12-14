@@ -36,8 +36,18 @@ public final class DiveClientState {
                            long receivedAtClientTick) {
         public int estimatedRemainingTicks(long clientTick) {
             long elapsed = Math.max(0L, clientTick - receivedAtClientTick);
-            long predictedDrain = elapsed * drainTicksPerSecond / 20L;
-            return (int) Math.max(0L, remainingTicks - predictedDrain);
+            if ("protected".equals(oxygenMode)) {
+                long predictedDrain = elapsed * drainTicksPerSecond / 20L;
+                return (int) Math.max(0L, remainingTicks - predictedDrain);
+            }
+            if ("air".equals(oxygenMode) && remainingTicks < DiveOxygenManager.MAX_RESERVE_TICKS) {
+                long predictedRefill = elapsed * DiveOxygenManager.REAL_AIR_REFILL_TICKS;
+                return (int) Math.min(DiveOxygenManager.MAX_RESERVE_TICKS, remainingTicks + predictedRefill);
+            }
+            if ("empty".equals(oxygenMode)) {
+                return 0;
+            }
+            return remainingTicks;
         }
 
         private static Snapshot empty() {

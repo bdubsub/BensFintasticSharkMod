@@ -43,6 +43,23 @@ public class BfsSpawnEggItem extends SpawnEggItem {
     public static final String TAG_VARIANT = "BfsVariant";
     public static final int RANDOM_VARIANT = -1;
     private final int variantCount;
+    private final VariantRarity[] variantRarities;
+
+    public enum VariantRarity {
+        DEFAULT(ChatFormatting.GRAY),
+        RARE(ChatFormatting.RED),
+        EASTER_EGG(ChatFormatting.GOLD);
+
+        private final ChatFormatting color;
+
+        VariantRarity(ChatFormatting color) {
+            this.color = color;
+        }
+
+        public ChatFormatting color() {
+            return color;
+        }
+    }
 
     /**
      * @param variantCount number of variants. Pass 0 for species with no variants — cycling is a
@@ -52,12 +69,55 @@ public class BfsSpawnEggItem extends SpawnEggItem {
                            int primary, int secondary,
                            int variantCount,
                            Properties props) {
+        this(type, primary, secondary, variantCount, defaultRarities(variantCount), props);
+    }
+
+    public BfsSpawnEggItem(EntityType<? extends net.minecraft.world.entity.Mob> type,
+                           int primary, int secondary,
+                           VariantRarity[] variantRarities,
+                           Properties props) {
+        this(type, primary, secondary, variantRarities.length, variantRarities, props);
+    }
+
+    private BfsSpawnEggItem(EntityType<? extends net.minecraft.world.entity.Mob> type,
+                            int primary, int secondary,
+                            int variantCount,
+                            VariantRarity[] variantRarities,
+                            Properties props) {
         super(type, primary, secondary, props);
         this.variantCount = Math.max(0, variantCount);
+        this.variantRarities = new VariantRarity[this.variantCount];
+        for (int i = 0; i < this.variantCount; i++) {
+            this.variantRarities[i] = i < variantRarities.length && variantRarities[i] != null
+                    ? variantRarities[i] : VariantRarity.DEFAULT;
+        }
+    }
+
+    private static VariantRarity[] defaultRarities(int count) {
+        VariantRarity[] rarities = new VariantRarity[Math.max(0, count)];
+        java.util.Arrays.fill(rarities, VariantRarity.DEFAULT);
+        return rarities;
     }
 
     public boolean hasVariants() { return variantCount > 0; }
     public int variantCount() { return variantCount; }
+
+    public VariantRarity variantRarity(int variantId) {
+        return variantRarity(variantId, variantRarities);
+    }
+
+    public ChatFormatting variantColor(int variantId) {
+        return variantColor(variantId, variantRarities);
+    }
+
+    public static VariantRarity variantRarity(int variantId, VariantRarity[] rarities) {
+        return rarities != null && variantId >= 0 && variantId < rarities.length && rarities[variantId] != null
+                ? rarities[variantId] : VariantRarity.DEFAULT;
+    }
+
+    public static ChatFormatting variantColor(int variantId, VariantRarity[] rarities) {
+        return variantId == RANDOM_VARIANT ? ChatFormatting.AQUA : variantRarity(variantId, rarities).color();
+    }
 
     /** Server-side: advance to the next variant (wraps), with a chime + chat confirmation. */
     public void cycleVariant(Player player, ItemStack stack) {
@@ -72,7 +132,7 @@ public class BfsSpawnEggItem extends SpawnEggItem {
                 Component.translatable(getDescriptionId(stack)).withStyle(ChatFormatting.AQUA)
                         .append(Component.literal(next == RANDOM_VARIANT
                                         ? " — Random variant" : " — Variant " + (next + 1) + "/" + variantCount)
-                                .withStyle(ChatFormatting.GRAY)),
+                                .withStyle(variantColor(next))),
                 false);
     }
 
@@ -133,7 +193,7 @@ public class BfsSpawnEggItem extends SpawnEggItem {
                 .ifPresent(e -> {
                     BfsVariantHolder holder = (BfsVariantHolder) e;
                     holder.setBfsVariantId(variant == RANDOM_VARIANT
-                            ? holder.randomCommonBfsVariantId(sl.getRandom()) : variant);
+                            ? holder.randomBfsVariantId(sl.getRandom()) : variant);
                 });
     }
 
@@ -179,7 +239,7 @@ public class BfsSpawnEggItem extends SpawnEggItem {
         int variant = selectedVariant(stack);
         tooltip.add(Component.literal(variant == RANDOM_VARIANT
                         ? "Random" : "Variant " + (variant + 1) + " / " + variantCount)
-                .withStyle(ChatFormatting.AQUA));
+                .withStyle(variantColor(variant)));
         tooltip.add(Component.literal("Sneak + right-click to cycle variants, including Random")
                 .withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
     }

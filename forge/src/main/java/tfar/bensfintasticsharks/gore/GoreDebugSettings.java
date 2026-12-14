@@ -2,7 +2,7 @@ package tfar.bensfintasticsharks.gore;
 
 /** Bounded server-session tuning for temporary gore particles. */
 public final class GoreDebugSettings {
-    private static final Settings DEFAULTS = new Settings(8, 0.8F, 24, 0.75F, 80, 2, 1.0F, 120);
+    private static final Settings DEFAULTS = new Settings(14, 0.45F, 28, 0.85F, 140, 5, 0.48F, 120);
     private static volatile Settings current = DEFAULTS;
 
     private GoreDebugSettings() {

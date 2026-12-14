@@ -31,7 +31,7 @@ public class ModClientForge {
         // runtime Forge bus; init() is only reached on the client dist.
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new GrabClientHandler());
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new DiveOxygenHud());
-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new BfsBloodOverlay());
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new DiveArmorSkinLayerHandler());
         BfsClientDebugManager.register(net.minecraftforge.common.MinecraftForge.EVENT_BUS);
     }
 

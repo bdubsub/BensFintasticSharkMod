@@ -416,14 +416,20 @@ public class PitchSwimmingMoveControl extends MoveControl {
         return new AquaticRoute(goal, radius, null);
     }
 
+    private static final double SHARK_SURFACE_CLEARANCE = 0.35D;
+
     private boolean clearSegment(Vec3 from, Vec3 to) {
         Vec3 displacement = to.subtract(from);
         int samples = (int) Math.ceil(displacement.length() * 2);
         if (samples > 96) return false;
+        boolean sharkRising = mob instanceof AbstractSharkEntity<?> && displacement.y > 1.0e-4;
         for (int i = 0; i <= samples; i++) {
             Vec3 offset = displacement.scale(i / (double) Math.max(1, samples));
             AABB sample = bodyEnvelope(from.add(offset));
             if (!mob.level().noCollision(mob, sample) || !isFullySubmerged(sample)) {
+                return false;
+            }
+            if (sharkRising && i > 0 && !hasSurfaceClearance(sample)) {
                 return false;
             }
         }
@@ -456,10 +462,23 @@ public class PitchSwimmingMoveControl extends MoveControl {
         return true;
     }
 
+    private boolean hasSurfaceClearance(AABB envelope) {
+        if (!isFullySubmerged(envelope)) return false;
+        if (!(mob instanceof AbstractSharkEntity<?>)) return true;
+        double clearanceTop = envelope.maxY + SHARK_SURFACE_CLEARANCE;
+        double[] xs = {envelope.minX, envelope.getCenter().x, envelope.maxX};
+        double[] zs = {envelope.minZ, envelope.getCenter().z, envelope.maxZ};
+        BlockPos.MutableBlockPos sample = new BlockPos.MutableBlockPos();
+        for (double x : xs) {
+            for (double z : zs) {
+                if (!isBelowWater(sample.set(x, clearanceTop, z), clearanceTop)) return false;
+            }
+        }
+        return true;
+    }
+
     private double submergedTop(AABB envelope) {
-        double finAllowance = mob instanceof AbstractSharkEntity<?>
-                ? Math.min(0.35D, Math.max(0.08D, mob.getBbHeight() * 0.18D)) : 0.0D;
-        return envelope.maxY - finAllowance;
+        return envelope.maxY;
     }
 
     private boolean isBelowWater(BlockPos pos, double y) {
@@ -469,32 +488,42 @@ public class PitchSwimmingMoveControl extends MoveControl {
 
     private Vec3 lowerToSwimmableDepth(Vec3 position) {
         AABB envelope = bodyEnvelope(position);
-        double top = submergedTop(envelope);
-        if (isBelowWater(BlockPos.containing(position.x, top, position.z), top)) return position;
+        if (hasSurfaceClearance(envelope)) return position;
 
         BlockPos feet = BlockPos.containing(position);
         if (!mob.level().getFluidState(feet).is(FluidTags.WATER)
                 && (!mob.level().getBlockState(feet).isAir()
                 || !mob.level().getFluidState(feet.below()).is(FluidTags.WATER))) return position;
 
-        // Look only within the nearby water column. Every recovery step still checks the full body.
-        int steps = (int) Math.ceil((mob.getBbHeight() + 1.0D) * 4.0D);
+        // Prefer full surface clearance so sharks stay cleanly underwater and never breach.
+        // In shallow water where terrain prevents the full margin, fall back to full submersion.
+        int steps = (int) Math.ceil((mob.getBbHeight() + 1.5D) * 4.0D);
+        Vec3 submergedFallback = null;
         for (int step = 1; step <= steps; step++) {
             double drop = step * 0.25D;
             AABB lowered = envelope.move(0, -drop, 0);
             if (!mob.level().noCollision(mob, lowered)) break;
-            if (isFullySubmerged(lowered)) return position.add(0, -drop, 0);
+            if (hasSurfaceClearance(lowered)) return position.add(0, -drop, 0);
+            if (submergedFallback == null && isFullySubmerged(lowered)) {
+                submergedFallback = position.add(0, -drop, 0);
+            }
         }
-        return position;
+        return submergedFallback != null ? submergedFallback : position;
     }
 
     private boolean recoverFromSurface() {
         if (!(mob instanceof AbstractSharkEntity<?>) || !mob.isInWater()) return false;
+        AABB currentEnvelope = bodyEnvelope(mob.position());
+        boolean breached = !isFullySubmerged(currentEnvelope);
+        boolean tooCloseAndRising = !hasSurfaceClearance(currentEnvelope)
+                && (mob.getXRot() < -2.0F || mob.getDeltaMovement().y > 0.005D || poweredCarry.y > 0.005D);
+        if (!breached && !tooCloseAndRising) return false;
+
         Vec3 safe = lowerToSwimmableDepth(mob.position());
         double drop = mob.getY() - safe.y;
         if (drop <= 0.0D) return false;
 
-        double step = Math.min(drop, 0.12D);
+        double step = Math.min(drop, 0.18D);
         if (!mob.level().noCollision(mob, mob.getBoundingBox().expandTowards(0, -step, 0))) return false;
         float recoveryPitch = Math.min(25.0F, activePitchLimit(false, false));
         float currentPitch = mob.getXRot();
@@ -506,6 +535,13 @@ public class PitchSwimmingMoveControl extends MoveControl {
         mob.move(MoverType.SELF, new Vec3(0, -step, 0));
         mob.setDeltaMovement(Vec3.ZERO);
         poweredCarry = Vec3.ZERO;
+        if (requestedGoal != null) {
+            Vec3 clampedGoal = lowerToSwimmableDepth(requestedGoal);
+            if (clampedGoal.y < requestedGoal.y - 1.0e-4) {
+                requestedGoal = clampedGoal;
+                route = createRoute(clampedGoal);
+            }
+        }
         routeState = "surface_recovery";
         return true;
     }
@@ -788,7 +824,25 @@ public class PitchSwimmingMoveControl extends MoveControl {
         requested = configuredPoweredVelocity(forward, directVerticalTarget);
         speed = Math.min(speed, requested.length());
         Vec3 powered = scaleToMagnitude(requested, speed);
-        if (!clearSegment(mob.position(), mob.position().add(powered))) powered = Vec3.ZERO;
+        if (!clearSegment(mob.position(), mob.position().add(powered))) {
+            if (mob instanceof AbstractSharkEntity<?> && powered.y > 0.0D) {
+                Vec3 leveled = new Vec3(powered.x, 0.0D, powered.z);
+                if (leveled.lengthSqr() > 1.0e-8 && clearSegment(mob.position(), mob.position().add(leveled))) {
+                    powered = leveled;
+                    if (mob.getXRot() < 0.0F) {
+                        var levelStep = SpeciesSettingsService.hasTiltProfile(mob)
+                                ? tunedPitchStep(mob.getXRot(), pitchRate, 0.0F)
+                                : AquaticMovement.stepPitch(mob.getXRot(), pitchRate, 0.0F);
+                        pitchRate = levelStep.pitch() - mob.getXRot();
+                        mob.setXRot(levelStep.pitch());
+                    }
+                } else {
+                    powered = Vec3.ZERO;
+                }
+            } else {
+                powered = Vec3.ZERO;
+            }
+        }
         mob.setDeltaMovement(external.add(powered));
         mob.move(MoverType.SELF, mob.getDeltaMovement());
         Vec3 afterCollision = mob.getDeltaMovement();

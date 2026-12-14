@@ -9,6 +9,12 @@ public interface BfsVariantHolder {
     int bfsVariantCount();
     void setBfsVariantId(int id);
 
+    /** Picks uniformly from every selectable variant for the spawn egg's Random option. */
+    default int randomBfsVariantId(net.minecraft.util.RandomSource random) {
+        int count = bfsVariantCount();
+        return count <= 0 ? 0 : random.nextInt(count);
+    }
+
     /** Whether a variant belongs in the spawn egg's common-only Random choice. */
     default boolean isCommonBfsVariant(int id) {
         return id >= 0 && id < bfsVariantCount();

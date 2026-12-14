@@ -8,6 +8,7 @@ import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.core.animation.Animation;
 import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.RawAnimation;
+import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class BottlenoseDolphinEntityForge extends BottlenoseDolphinEntity implements GeoEntity {
@@ -46,8 +47,8 @@ public class BottlenoseDolphinEntityForge extends BottlenoseDolphinEntity implem
         // gentle idle clip without oscillating at the AI's move/stop boundary; BREACH
         // remains a one-shot triggerable.
         controllers.add(new AnimationController<>(this, "controller", 5, event -> {
-            if (this.onGround() && !this.isInWaterOrBubble()) {
-                return event.setAndContinue(BEACHED);
+            if (!this.isInWaterOrBubble() && (this.onGround() || !this.isBreaching())) {
+                return PlayState.STOP;
             }
             if (visuallyStillTicks >= 20) {
                 return event.setAndContinue(IDLE);

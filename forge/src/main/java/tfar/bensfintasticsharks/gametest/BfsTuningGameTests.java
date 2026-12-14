@@ -39,6 +39,31 @@ public final class BfsTuningGameTests {
         });
     }
 
+    @GameTest(template = "bfsmovementoraclegametests.empty", batch = "shark_surface_recovery", timeoutTicks = 80)
+    public static void greatWhiteStaysBelowWaterSurfaceWhenSwimmingUpward(GameTestHelper helper) {
+        prepareWater(helper);
+        Vec3 origin = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(15, 17, 15)));
+        Vec3 surfaceGoal = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(15, 22, 22))).add(0, 0.9D, 0);
+        var shark = ModEntityTypes.GREAT_WHITE_SHARK.create(helper.getLevel());
+        shark.moveTo(origin.x, origin.y, origin.z, 0.0F, 0.0F);
+        helper.getLevel().addFreshEntity(shark);
+        shark.getNavigation().moveTo(surfaceGoal.x, surfaceGoal.y, surfaceGoal.z, 1.0D);
+
+        helper.runAfterDelay(40, () -> {
+            double topY = shark.getBoundingBox().maxY;
+            double waterSurfaceY = helper.absolutePos(new BlockPos(15, 22, 15)).getY() + 0.89D;
+            double moved = shark.position().subtract(origin).horizontalDistance();
+            boolean inWater = shark.isInWater();
+            shark.discard();
+            helper.assertTrue(inWater && topY < waterSurfaceY,
+                    "Great White must stay cleanly submerged below the surface, topY=" + topY
+                            + ", surfaceY=" + waterSurfaceY);
+            helper.assertTrue(moved > 0.5D,
+                    "Great White must keep swimming forward instead of stalling at the surface, moved=" + moved);
+            helper.succeed();
+        });
+    }
+
     @GameTest(template = "bfsmovementoraclegametests.empty", batch = "shark_initial_cruise", timeoutTicks = 60)
     public static void greatWhiteStartsSwimmingFromSeabed(GameTestHelper helper) {
         prepareWater(helper);

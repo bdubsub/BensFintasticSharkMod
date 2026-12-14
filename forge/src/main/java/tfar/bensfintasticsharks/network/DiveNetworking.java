@@ -6,6 +6,7 @@ import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 import tfar.bensfintasticsharks.BensFintasticSharks;
+import tfar.bensfintasticsharks.dive.DiveOxygenManager;
 
 /** Small, versioned channel for authoritative dive snapshots. */
 public final class DiveNetworking {
@@ -28,7 +29,7 @@ public final class DiveNetworking {
     public static void send(ServerPlayer player, int remainingTicks, long revision, boolean eligible,
                             String movementMode, String oxygenMode, int drainTicksPerSecond) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
-                new DiveOxygenPayload(2, revision, remainingTicks, eligible, movementMode, oxygenMode,
-                        drainTicksPerSecond));
+                new DiveOxygenPayload(DiveOxygenManager.SCHEMA, revision, remainingTicks, eligible,
+                        movementMode, oxygenMode, drainTicksPerSecond));
     }
 }

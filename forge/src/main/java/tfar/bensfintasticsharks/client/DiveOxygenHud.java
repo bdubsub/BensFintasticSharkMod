@@ -2,6 +2,7 @@ package tfar.bensfintasticsharks.client;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.RenderGuiOverlayEvent;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
@@ -12,12 +13,18 @@ import tfar.bensfintasticsharks.dive.DiveSuitEligibility;
 /** Draws the local player's full-suit oxygen reserve as a compact, per-tick bar. */
 public final class DiveOxygenHud {
 
+    public static boolean shouldDisplay(Player player) {
+        return player != null
+                && !player.isCreative()
+                && !player.isSpectator()
+                && DiveSuitEligibility.evaluate(player).fullSuit();
+    }
+
     @SubscribeEvent
     public void render(RenderGuiOverlayEvent.Post event) {
         if (event.getOverlay() != VanillaGuiOverlay.HOTBAR.type()) return;
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player == null || minecraft.level == null
-                || !DiveSuitEligibility.evaluate(minecraft.player).fullSuit()) return;
+        if (minecraft.level == null || !shouldDisplay(minecraft.player)) return;
 
         DiveClientState.Snapshot snapshot = DiveClientState.snapshot();
         int remaining = snapshot.revision() < 0
