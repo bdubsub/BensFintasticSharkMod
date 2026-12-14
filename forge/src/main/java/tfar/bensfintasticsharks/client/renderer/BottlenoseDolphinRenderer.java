@@ -9,11 +9,10 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
-import software.bernie.geckolib.renderer.GeoEntityRenderer;
 import tfar.bensfintasticsharks.BensFintasticSharks;
 import tfar.bensfintasticsharks.entity.BottlenoseDolphinEntityForge;
 
-public class BottlenoseDolphinRenderer extends GeoEntityRenderer<BottlenoseDolphinEntityForge> {
+public class BottlenoseDolphinRenderer extends BfsGeoEntityRenderer<BottlenoseDolphinEntityForge> {
 
     private static final Map<BottlenoseDolphinEntity.Variant, ResourceLocation> TEXTURE_BY_VARIANT = Util.make(Maps.newHashMap(), m -> {
         for (BottlenoseDolphinEntity.Variant v : BottlenoseDolphinEntity.Variant.values()) {

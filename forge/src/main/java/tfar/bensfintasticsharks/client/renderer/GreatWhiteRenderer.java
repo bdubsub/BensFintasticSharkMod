@@ -10,7 +10,6 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
-import software.bernie.geckolib.renderer.GeoEntityRenderer;
 import tfar.bensfintasticsharks.BensFintasticSharks;
 import tfar.bensfintasticsharks.client.renderer.layer.ConditionalAutoGlowingLayer;
 import tfar.bensfintasticsharks.entity.GreatWhiteSharkEntity;
@@ -19,7 +18,7 @@ import tfar.bensfintasticsharks.entity.GreatWhiteSharkEntityForge;
 import java.util.Locale;
 import java.util.Map;
 
-public class GreatWhiteRenderer extends GeoEntityRenderer<GreatWhiteSharkEntityForge> {
+public class GreatWhiteRenderer extends BfsGeoEntityRenderer<GreatWhiteSharkEntityForge> {
 
     private static final Map<GreatWhiteSharkEntity.Variant, ResourceLocation> TEXTURE_BY_TYPE = Util.make(Maps.newHashMap(), (map) -> {
         for(GreatWhiteSharkEntity.Variant variant : GreatWhiteSharkEntity.Variant.values()) {

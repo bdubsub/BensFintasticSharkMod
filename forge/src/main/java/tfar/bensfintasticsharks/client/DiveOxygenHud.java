@@ -5,6 +5,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.RenderGuiOverlayEvent;
+import net.minecraftforge.client.gui.overlay.ForgeGui;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import tfar.bensfintasticsharks.dive.DiveOxygenManager;
@@ -13,6 +14,9 @@ import tfar.bensfintasticsharks.dive.DiveSuitEligibility;
 /** Draws the local player's full-suit oxygen reserve as a compact, per-tick bar. */
 public final class DiveOxygenHud {
 
+    public static final int DEFAULT_HUD_STACK_HEIGHT = 59;
+    public static final int HUD_RESERVED_HEIGHT = 22;
+
     public static boolean shouldDisplay(Player player) {
         return player != null
                 && !player.isCreative()
@@ -20,21 +24,47 @@ public final class DiveOxygenHud {
                 && DiveSuitEligibility.evaluate(player).fullSuit();
     }
 
-    @SubscribeEvent
-    public void render(RenderGuiOverlayEvent.Post event) {
-        if (event.getOverlay() != VanillaGuiOverlay.HOTBAR.type()) return;
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.level == null || !shouldDisplay(minecraft.player)) return;
+    public static boolean shouldSuppressVanillaAir(Player player, int remainingTicks) {
+        return shouldDisplay(player) && remainingTicks > 0;
+    }
 
+    public static int barY(int screenHeight, int hudStackHeight) {
+        int effectiveStack = Math.max(hudStackHeight, 49);
+        return screenHeight - effectiveStack - 2;
+    }
+
+    private static int estimatedRemainingTicks(Minecraft minecraft) {
         DiveClientState.Snapshot snapshot = DiveClientState.snapshot();
-        int remaining = snapshot.revision() < 0
+        return snapshot.revision() < 0
                 ? DiveOxygenManager.MAX_RESERVE_TICKS
                 : snapshot.estimatedRemainingTicks(minecraft.level.getGameTime());
+    }
+
+    @SubscribeEvent
+    public void suppressVanillaAir(RenderGuiOverlayEvent.Pre event) {
+        if (event.getOverlay() != VanillaGuiOverlay.AIR_LEVEL.type()) return;
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level == null || minecraft.options.hideGui) return;
+        if (shouldSuppressVanillaAir(minecraft.player, estimatedRemainingTicks(minecraft))) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public void render(RenderGuiOverlayEvent.Post event) {
+        if (event.getOverlay() != VanillaGuiOverlay.MOUNT_HEALTH.type()) return;
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level == null || minecraft.options.hideGui || !shouldDisplay(minecraft.player)) return;
+
+        int remaining = estimatedRemainingTicks(minecraft);
         float ratio = remaining / (float) DiveOxygenManager.MAX_RESERVE_TICKS;
         int width = 180;
         int height = 7;
+        int hudStackHeight = minecraft.gui instanceof ForgeGui forgeGui
+                ? Math.max(forgeGui.leftHeight, forgeGui.rightHeight)
+                : DEFAULT_HUD_STACK_HEIGHT;
         int x = (event.getWindow().getGuiScaledWidth() - width) / 2;
-        int y = event.getWindow().getGuiScaledHeight() - 42;
+        int y = barY(event.getWindow().getGuiScaledHeight(), hudStackHeight);
         var graphics = event.getGuiGraphics();
         graphics.drawCenteredString(minecraft.font, Component.translatable("hud.bensfintasticsharks.oxygen_label"),
                 x + width / 2, y - 11, 0xFFE8F5FF);
@@ -50,6 +80,11 @@ public final class DiveOxygenHud {
         for (int segment = 1; segment < 20; segment++) {
             int marker = x + segment * width / 20;
             graphics.fill(marker, y, marker + 1, y + height, 0x55202028);
+        }
+        if (minecraft.gui instanceof ForgeGui forgeGui) {
+            int reserved = Math.max(hudStackHeight, 49) + HUD_RESERVED_HEIGHT;
+            forgeGui.leftHeight = Math.max(forgeGui.leftHeight, reserved);
+            forgeGui.rightHeight = Math.max(forgeGui.rightHeight, reserved);
         }
     }
 

@@ -9,11 +9,10 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
-import software.bernie.geckolib.renderer.GeoEntityRenderer;
 import tfar.bensfintasticsharks.BensFintasticSharks;
 import tfar.bensfintasticsharks.entity.AmericanLobsterEntityForge;
 
-public class AmericanLobsterRenderer extends GeoEntityRenderer<AmericanLobsterEntityForge> {
+public class AmericanLobsterRenderer extends BfsGeoEntityRenderer<AmericanLobsterEntityForge> {
 
     private static final Map<AmericanLobsterEntity.Variant, ResourceLocation> TEXTURE_BY_VARIANT = Util.make(Maps.newHashMap(), m -> {
         for (AmericanLobsterEntity.Variant v : AmericanLobsterEntity.Variant.values()) {

@@ -5,7 +5,6 @@ import net.minecraft.Util;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
-import software.bernie.geckolib.renderer.GeoEntityRenderer;
 import tfar.bensfintasticsharks.BensFintasticSharks;
 import tfar.bensfintasticsharks.entity.HarborSealEntity;
 import tfar.bensfintasticsharks.entity.HarborSealEntityForge;
@@ -13,7 +12,7 @@ import tfar.bensfintasticsharks.entity.HarborSealEntityForge;
 import java.util.Locale;
 import java.util.Map;
 
-public class HarborSealRenderer extends GeoEntityRenderer<HarborSealEntityForge> {
+public class HarborSealRenderer extends BfsGeoEntityRenderer<HarborSealEntityForge> {
 
     private static final Map<HarborSealEntity.Variant, ResourceLocation> TEXTURE_BY_TYPE = Util.make(Maps.newHashMap(), (map) -> {
         for(HarborSealEntity.Variant variant : HarborSealEntity.Variant.values()) {

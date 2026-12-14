@@ -5,7 +5,6 @@ import net.minecraft.Util;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
-import software.bernie.geckolib.renderer.GeoEntityRenderer;
 import tfar.bensfintasticsharks.BensFintasticSharks;
 import tfar.bensfintasticsharks.entity.CommonStingrayEntity;
 import tfar.bensfintasticsharks.entity.CommonStingrayEntityForge;
@@ -13,7 +12,7 @@ import tfar.bensfintasticsharks.entity.CommonStingrayEntityForge;
 import java.util.Locale;
 import java.util.Map;
 
-public class CommonStingrayRenderer extends GeoEntityRenderer<CommonStingrayEntityForge> {
+public class CommonStingrayRenderer extends BfsGeoEntityRenderer<CommonStingrayEntityForge> {
 
     private static final Map<CommonStingrayEntity.Variant, ResourceLocation> TEXTURE_BY_TYPE = Util.make(Maps.newHashMap(), (map) -> {
         for(CommonStingrayEntity.Variant variant : CommonStingrayEntity.Variant.values()) {

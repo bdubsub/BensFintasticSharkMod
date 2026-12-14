@@ -4,11 +4,10 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
-import software.bernie.geckolib.renderer.GeoEntityRenderer;
 import tfar.bensfintasticsharks.BensFintasticSharks;
 import tfar.bensfintasticsharks.entity.AtlanticCodEntityForge;
 
-public class AtlanticCodRenderer extends GeoEntityRenderer<AtlanticCodEntityForge> {
+public class AtlanticCodRenderer extends BfsGeoEntityRenderer<AtlanticCodEntityForge> {
 
     private static final ResourceLocation TEXTURE = BensFintasticSharks.id("textures/entity/atlantic_cod.png");
 

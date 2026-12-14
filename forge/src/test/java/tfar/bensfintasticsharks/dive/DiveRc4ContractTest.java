@@ -2,6 +2,7 @@ package tfar.bensfintasticsharks.dive;
 
 import org.junit.jupiter.api.Test;
 import tfar.bensfintasticsharks.client.DiveClientState;
+import tfar.bensfintasticsharks.client.DiveOxygenHud;
 import tfar.bensfintasticsharks.network.DiveOxygenPayload;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -57,5 +58,22 @@ class DiveRc4ContractTest {
             if (vy <= 0.0D) break;
         }
         assertTrue(peak > 1.05D && peak < 1.35D, "weighted dive jump peak should clear 1 block without floating: " + peak);
+    }
+
+    @Test
+    void oxygenHudStacksClearlyAboveSurvivalRowsAndSuppressesAirOnlyWithReserve() {
+        int screenHeight = 240;
+        int armorTop = screenHeight - 49;
+        int defaultBarY = DiveOxygenHud.barY(screenHeight, DiveOxygenHud.DEFAULT_HUD_STACK_HEIGHT);
+        assertTrue(defaultBarY + 8 <= armorTop - 3,
+                "oxygen bar bottom border should stay clear above armor/air rows: " + defaultBarY);
+
+        int absorptionBarY = DiveOxygenHud.barY(screenHeight, 69);
+        assertTrue(absorptionBarY < defaultBarY,
+                "oxygen bar should shift upward when extra survival rows are present");
+        assertEquals(screenHeight - 71, absorptionBarY);
+
+        assertFalse(DiveOxygenHud.shouldSuppressVanillaAir(null, 100));
+        assertFalse(DiveOxygenHud.shouldSuppressVanillaAir(null, 0));
     }
 }

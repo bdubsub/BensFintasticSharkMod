@@ -9,11 +9,10 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
-import software.bernie.geckolib.renderer.GeoEntityRenderer;
 import tfar.bensfintasticsharks.BensFintasticSharks;
 import tfar.bensfintasticsharks.entity.BlacktipReefSharkEntityForge;
 
-public class BlacktipReefSharkRenderer extends GeoEntityRenderer<BlacktipReefSharkEntityForge> {
+public class BlacktipReefSharkRenderer extends BfsGeoEntityRenderer<BlacktipReefSharkEntityForge> {
 
     private static final Map<BlacktipReefSharkEntity.Variant, ResourceLocation> TEXTURE_BY_VARIANT = Util.make(Maps.newHashMap(), m -> {
         for (BlacktipReefSharkEntity.Variant v : BlacktipReefSharkEntity.Variant.values()) {
