@@ -40,6 +40,24 @@ public final class DiveTravelController {
         return player.getPersistentData().getInt(DASH_TICKS) > 0;
     }
 
+    public static boolean isDashReady(Player player) {
+        CompoundTag persistent = player.getPersistentData();
+        return persistent.getInt(DASH_TICKS) <= 0 && persistent.getInt(DASH_COOLDOWN) <= 0;
+    }
+
+    public static float dashMeterRatio(Player player) {
+        CompoundTag persistent = player.getPersistentData();
+        int dashTicks = persistent.getInt(DASH_TICKS);
+        if (dashTicks > 0) {
+            return Mth.clamp(dashTicks / (float) DASH_DURATION_TICKS, 0.0F, 1.0F);
+        }
+        int cooldown = persistent.getInt(DASH_COOLDOWN);
+        if (cooldown > 0) {
+            return Mth.clamp(1.0F - (cooldown / (float) DASH_COOLDOWN_TICKS), 0.0F, 1.0F);
+        }
+        return 1.0F;
+    }
+
     public static boolean apply(Player player, Vec3 input) {
         DiveSuitEligibility.Result eligibility = DiveSuitEligibility.evaluate(player);
         Vec3 beforeVelocity = player.getDeltaMovement();

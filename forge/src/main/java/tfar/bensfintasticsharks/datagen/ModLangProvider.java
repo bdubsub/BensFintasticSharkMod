@@ -213,6 +213,15 @@ public class ModLangProvider extends LanguageProvider {
         add("item.bensfintasticsharks.megalodon_tooth.flavor", "100% authentic Otodus megalodon");
         add("item.bensfintasticsharks.megalodon_tooth.flavor2", "specimen tooth!...Probably.");
         add("item.bensfintasticsharks.follow_stick", "Follow Debug Stick");
+        add("hud.bensfintasticsharks.dash_label", "DASH");
+        add("tooltip.bensfintasticsharks.dive_helmet.clarity", "Improves underwater visibility");
+        add("tooltip.bensfintasticsharks.dive_suit.set_header", "Full Dive Suit Bonus:");
+        add("tooltip.bensfintasticsharks.dive_suit.oxygen", "• 5:00 O₂ reserve (refills in air or bubble columns)");
+        add("tooltip.bensfintasticsharks.dive_suit.movement", "• Weighted seafloor walk & Sprint swim-dash");
+        add("item.bensfintasticsharks.orca_spawn_egg.alias", "Also known as: Killer Whale");
+        add("item.bensfintasticsharks.sandtiger_shark_spawn_egg.alias", "Also known as: Grey Nurse Shark, Ragged-Tooth Shark");
+        add("item.bensfintasticsharks.great_white_shark_spawn_egg.alias", "Also known as: White Pointer");
+        add("item.bensfintasticsharks.bottlenose_dolphin_spawn_egg.alias", "Also known as: Atlantic Bottlenose Dolphin");
 
         // Conservation effect
         add("effect.bensfintasticsharks.respect_the_ocean", "Respect the Ocean");

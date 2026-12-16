@@ -252,6 +252,33 @@ public final class BfsDiveGameTests {
     }
 
     @GameTest(template = "empty", batch = "bfs_dive", timeoutTicks = 40)
+    public static void bubbleColumnRefillsDiveOxygenUnderwater(GameTestHelper helper) {
+        prepareWater(helper);
+        helper.setBlock(new BlockPos(3, 0, 3), Blocks.SOUL_SAND.defaultBlockState());
+        for (int y = 1; y <= 6; y++) {
+            helper.setBlock(new BlockPos(3, y, 3), Blocks.BUBBLE_COLUMN.defaultBlockState());
+        }
+        Player player = makePlayer(helper, new BlockPos(3, 2, 3));
+        equipFullSuit(player);
+        setReserve(player, 2000);
+        helper.runAfterDelay(5, () -> {
+            player.setPos(helper.absolutePos(new BlockPos(3, 2, 3)).getCenter());
+            player.tick();
+            setReserve(player, 2000);
+            helper.assertTrue(DiveSuitEligibility.isInBubbleColumn(player),
+                    "player inside soul sand bubble column must be detected as inBubbleColumn");
+            for (int tick = 0; tick < 20; tick++) {
+                DiveOxygenManager.tick(player);
+            }
+            helper.assertTrue(DiveOxygenManager.readReserve(player) == 2000 + 20 * DiveOxygenManager.BUBBLE_COLUMN_REFILL_TICKS,
+                    "bubble column must refill dive oxygen underwater by 10 ticks/tick, got "
+                            + DiveOxygenManager.readReserve(player));
+            player.remove(Entity.RemovalReason.DISCARDED);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "bfs_dive", timeoutTicks = 40)
     public static void oxygenSchemaRepairsCorruptionAndPreservesNewerState(GameTestHelper helper) {
         prepareWater(helper);
         Player missing = makePlayer(helper, new BlockPos(2, 3, 2));

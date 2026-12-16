@@ -1,9 +1,11 @@
 package tfar.bensfintasticsharks.dive;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
 import tfar.bensfintasticsharks.init.ModItems;
 
 /** Shared equipment and fluid predicate used by server travel and client prediction. */
@@ -20,6 +22,14 @@ public final class DiveSuitEligibility {
         boolean waterContact = player.isInWaterOrBubble();
         boolean eligible = fullSuit && !player.isCreative() && !player.isSpectator() && waterContact;
         return new Result(fullSuit, submergedEyes, waterContact, eligible);
+    }
+
+    public static boolean isInBubbleColumn(Player player) {
+        if (player == null || player.level() == null) return false;
+        BlockPos feet = player.blockPosition();
+        BlockPos eyes = BlockPos.containing(player.getEyePosition());
+        return player.level().getBlockState(feet).is(Blocks.BUBBLE_COLUMN)
+                || player.level().getBlockState(eyes).is(Blocks.BUBBLE_COLUMN);
     }
 
     private static boolean isDivePiece(ItemStack stack, net.minecraft.world.item.Item expected) {

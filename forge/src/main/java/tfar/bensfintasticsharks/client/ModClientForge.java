@@ -9,12 +9,15 @@ import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.client.event.ModelEvent;
 import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
+import net.minecraftforge.client.event.RegisterColorHandlersEvent;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import tfar.bensfintasticsharks.BensFintasticSharks;
 import tfar.bensfintasticsharks.client.renderer.*;
 import tfar.bensfintasticsharks.entity.*;
 import tfar.bensfintasticsharks.init.ModEntityTypes;
 import tfar.bensfintasticsharks.init.ModBlocks;
+import tfar.bensfintasticsharks.init.ModItems;
+import tfar.bensfintasticsharks.item.BfsSpawnEggItem;
 import tfar.bensfintasticsharks.item.SharkCodexItem;
 
 public class ModClientForge {
@@ -23,6 +26,7 @@ public class ModClientForge {
         bus.addListener(ModClientForge::renderers);
         bus.addListener(ModClientForge::setup);
         bus.addListener(ModClientForge::registerAdditionalModels);
+        bus.addListener(ModClientForge::registerItemColors);
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(BfsClientGoreCommands::registerCommands);
         bus.addListener(GoreParticleClient::registerProviders);
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(ClientGoreEffects::tick);
@@ -32,8 +36,32 @@ public class ModClientForge {
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new GrabClientHandler());
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new DiveOxygenHud());
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new DiveArmorSkinLayerHandler());
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new DiveHelmetClarityHandler());
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new BfsCreativeTooltipHandler());
         BfsClientDebugManager.register(net.minecraftforge.common.MinecraftForge.EVENT_BUS);
+    }
+
+    static void registerItemColors(final RegisterColorHandlersEvent.Item event) {
+        event.register(
+                (stack, tintIndex) -> tintIndex == 0 ? BfsSpawnEggItem.itemTintColor(stack) : BfsSpawnEggItem.TINT_DEFAULT,
+                ModItems.GREAT_WHITE_SHARK_SPAWN_EGG,
+                ModItems.GREAT_HAMMERHEAD_SHARK_SPAWN_EGG,
+                ModItems.COMMON_THRESHER_SHARK_SPAWN_EGG,
+                ModItems.HARBOR_SEAL_SPAWN_EGG,
+                ModItems.COMMON_STINGRAY_SPAWN_EGG,
+                ModItems.SHORTFIN_MAKO_SHARK_SPAWN_EGG,
+                ModItems.TIGER_SHARK_SPAWN_EGG,
+                ModItems.OCEANIC_WHITETIP_SHARK_SPAWN_EGG,
+                ModItems.SANDTIGER_SHARK_SPAWN_EGG,
+                ModItems.BLACKTIP_REEF_SHARK_SPAWN_EGG,
+                ModItems.BOTTLENOSE_DOLPHIN_SPAWN_EGG,
+                ModItems.ORCA_SPAWN_EGG,
+                ModItems.COMMON_OCTOPUS_SPAWN_EGG,
+                ModItems.NAUTILUS_SPAWN_EGG,
+                ModItems.GIANT_MORAY_EEL_SPAWN_EGG,
+                ModItems.GREEN_SEA_TURTLE_SPAWN_EGG,
+                ModItems.AMERICAN_LOBSTER_SPAWN_EGG
+        );
     }
 
     static void registerAdditionalModels(final ModelEvent.RegisterAdditional event) {

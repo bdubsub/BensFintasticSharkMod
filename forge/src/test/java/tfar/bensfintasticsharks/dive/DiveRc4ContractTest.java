@@ -38,6 +38,15 @@ class DiveRc4ContractTest {
 
         var empty = new DiveClientState.Snapshot(5L, 0, true, "seabed", "empty", 20, 100L);
         assertEquals(0, empty.estimatedRemainingTicks(200L));
+
+        var bubble = new DiveClientState.Snapshot(6L, 2000, true, "seabed", "bubble_column", 20, 100L);
+        assertEquals(2100, bubble.estimatedRemainingTicks(110L));
+    }
+
+    @Test
+    void diveHelmetClarityExtendsUnderwaterFogDistance() {
+        assertTrue(tfar.bensfintasticsharks.client.DiveHelmetClarityHandler.adjustedFarPlane(20.0F) >= 48.0F);
+        assertTrue(tfar.bensfintasticsharks.client.DiveHelmetClarityHandler.adjustedFarPlane(40.0F) > 70.0F);
     }
 
     @Test

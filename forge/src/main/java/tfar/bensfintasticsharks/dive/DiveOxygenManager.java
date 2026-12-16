@@ -12,6 +12,7 @@ public final class DiveOxygenManager {
 
     public static final int MAX_RESERVE_TICKS = 6000;
     public static final int REAL_AIR_REFILL_TICKS = 20;
+    public static final int BUBBLE_COLUMN_REFILL_TICKS = 10;
     public static final int DEFAULT_DRAIN_TICKS_PER_SECOND = 20;
     public static final int MAX_DRAIN_TICKS_PER_SECOND = 1200;
     public static final int SCHEMA = 1;
@@ -41,10 +42,21 @@ public final class DiveOxygenManager {
         if (eligibility.fullSuit() && modeAllowed && initialization.supported() && !initialization.corrupt()) {
             boolean submerged = eligibility.submergedEyes();
             boolean externalBreathing = player.hasEffect(MobEffects.WATER_BREATHING);
+            boolean inBubbleColumn = submerged && DiveSuitEligibility.isInBubbleColumn(player);
             String transition = "steady";
             boolean consumed = false;
             boolean refilled = false;
-            if (submerged && !externalBreathing) {
+            if (inBubbleColumn && !externalBreathing) {
+                if (reserve < MAX_RESERVE_TICKS) {
+                    reserve = Math.min(MAX_RESERVE_TICKS, reserve + BUBBLE_COLUMN_REFILL_TICKS);
+                    writeReserve(data, reserve);
+                    refilled = true;
+                    transition = reserve == MAX_RESERVE_TICKS ? "bubble_refill_complete" : "bubble_refilled";
+                } else {
+                    transition = "bubble_full";
+                }
+                player.setAirSupply(player.getMaxAirSupply());
+            } else if (submerged && !externalBreathing) {
                 int accumulatedDrain = data.getInt(DRAIN_REMAINDER_KEY) + drainTicksPerSecond;
                 int drain = accumulatedDrain / 20;
                 data.putInt(DRAIN_REMAINDER_KEY, accumulatedDrain % 20);
@@ -221,8 +233,10 @@ public final class DiveOxygenManager {
         boolean modeAllowed = !player.isCreative() && !player.isSpectator();
         String movementMode = eligibility.eligible() && initialization.supported() ? "seabed" : "vanilla";
         boolean externalBreathing = player.hasEffect(MobEffects.WATER_BREATHING);
+        boolean inBubbleColumn = eligibility.submergedEyes() && DiveSuitEligibility.isInBubbleColumn(player);
         String oxygenMode = !eligibility.fullSuit() || !modeAllowed || !initialization.supported() ? "vanilla"
                 : externalBreathing ? "external_breathing"
+                : inBubbleColumn ? "bubble_column"
                 : eligibility.submergedEyes() ? reserve > 0 ? "protected" : "empty" : "air";
         boolean initialized = data.getBoolean(SYNC_INITIALIZED_KEY);
         boolean modeChanged = !initialized

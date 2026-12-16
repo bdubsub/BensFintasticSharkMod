@@ -19,15 +19,20 @@ public class ModItems {
     private static final BfsSpawnEggItem.VariantRarity EGG = BfsSpawnEggItem.VariantRarity.EASTER_EGG;
 
     public static final Item GREAT_WHITE_SHARK_SPAWN_EGG = new BfsSpawnEggItem(ModEntityTypes.GREAT_WHITE_SHARK, CLEAR, CLEAR,
-            new BfsSpawnEggItem.VariantRarity[]{DEF, DEF, DEF, RARE, RARE, EGG, EGG}, new Item.Properties());
+            new BfsSpawnEggItem.VariantRarity[]{DEF, DEF, DEF, RARE, RARE, EGG, EGG},
+            new String[]{null, null, null, "Melanistic", "Albino", "Specimen-8", "Deep Blue"}, new Item.Properties());
     public static final Item GREAT_HAMMERHEAD_SHARK_SPAWN_EGG = new BfsSpawnEggItem(ModEntityTypes.GREAT_HAMMERHEAD_SHARK, CLEAR, CLEAR,
-            new BfsSpawnEggItem.VariantRarity[]{DEF, DEF, DEF, DEF, RARE, RARE}, new Item.Properties());
+            new BfsSpawnEggItem.VariantRarity[]{DEF, DEF, DEF, DEF, RARE, RARE},
+            new String[]{null, null, null, null, "Melanistic", "Albino"}, new Item.Properties());
     public static final Item COMMON_THRESHER_SHARK_SPAWN_EGG = new BfsSpawnEggItem(ModEntityTypes.COMMON_THRESHER_SHARK, CLEAR, CLEAR,
-            new BfsSpawnEggItem.VariantRarity[]{DEF, RARE, RARE, EGG}, new Item.Properties());
-    public static final Item HARBOR_SEAL_SPAWN_EGG = new BfsSpawnEggItem(ModEntityTypes.HARBOR_SEAL, CLEAR, CLEAR, 4, new Item.Properties());
+            new BfsSpawnEggItem.VariantRarity[]{DEF, RARE, RARE, EGG},
+            new String[]{null, "Melanistic", "Albino", "Zippy"}, new Item.Properties());
+    public static final Item HARBOR_SEAL_SPAWN_EGG = new BfsSpawnEggItem(ModEntityTypes.HARBOR_SEAL, CLEAR, CLEAR,
+            new String[]{null, null, null, "Arctic"}, new Item.Properties());
     public static final Item COMMON_STINGRAY_SPAWN_EGG = new BfsSpawnEggItem(ModEntityTypes.COMMON_STINGRAY, CLEAR, CLEAR, 4, new Item.Properties());
     public static final Item SHORTFIN_MAKO_SHARK_SPAWN_EGG = new BfsSpawnEggItem(ModEntityTypes.SHORTFIN_MAKO_SHARK, CLEAR, CLEAR,
-            new BfsSpawnEggItem.VariantRarity[]{DEF, DEF, DEF, RARE, RARE}, new Item.Properties());
+            new BfsSpawnEggItem.VariantRarity[]{DEF, DEF, DEF, RARE, RARE},
+            new String[]{null, null, null, "Melanistic", "Albino"}, new Item.Properties());
 
     // Legacy 1.0 new mob spawn eggs — variant counts match each entity's Variant enum.
     // Colors are CLEAR (0x00ffffff) like the original eggs above: these use full-color custom
@@ -35,20 +40,25 @@ public class ModItems {
     // A non-white tint multiplies the texture down toward black — that was the "dark/almost-black
     // egg" bug. White (identity) tint lets the authored texture show through unchanged.
     public static final Item TIGER_SHARK_SPAWN_EGG = new BfsSpawnEggItem(ModEntityTypes.TIGER_SHARK, CLEAR, CLEAR,
-            new BfsSpawnEggItem.VariantRarity[]{DEF, DEF, DEF, RARE}, new Item.Properties());
+            new BfsSpawnEggItem.VariantRarity[]{DEF, DEF, DEF, RARE},
+            new String[]{null, null, null, "Sandy"}, new Item.Properties());
     public static final Item OCEANIC_WHITETIP_SHARK_SPAWN_EGG = new BfsSpawnEggItem(ModEntityTypes.OCEANIC_WHITETIP_SHARK, CLEAR, CLEAR,
-            new BfsSpawnEggItem.VariantRarity[]{DEF, DEF, DEF, DEF, DEF, RARE}, new Item.Properties());
+            new BfsSpawnEggItem.VariantRarity[]{DEF, DEF, DEF, DEF, DEF, RARE},
+            new String[]{null, null, null, null, null, "Rare"}, new Item.Properties());
     public static final Item SANDTIGER_SHARK_SPAWN_EGG = new BfsSpawnEggItem(ModEntityTypes.SANDTIGER_SHARK, CLEAR, CLEAR, 3, new Item.Properties());
     public static final Item BLACKTIP_REEF_SHARK_SPAWN_EGG = new BfsSpawnEggItem(ModEntityTypes.BLACKTIP_REEF_SHARK, CLEAR, CLEAR, 4, new Item.Properties());
-    public static final Item BOTTLENOSE_DOLPHIN_SPAWN_EGG = new BfsSpawnEggItem(ModEntityTypes.BOTTLENOSE_DOLPHIN, CLEAR, CLEAR, 5, new Item.Properties());
-    public static final Item ORCA_SPAWN_EGG = new BfsSpawnEggItem(ModEntityTypes.ORCA, CLEAR, CLEAR, 2, new Item.Properties());
+    public static final Item BOTTLENOSE_DOLPHIN_SPAWN_EGG = new BfsSpawnEggItem(ModEntityTypes.BOTTLENOSE_DOLPHIN, CLEAR, CLEAR,
+            new String[]{null, "Vanilla", "Whitebelly", "Blacktip", "Blacktip Whitebelly"}, new Item.Properties());
+    public static final Item ORCA_SPAWN_EGG = new BfsSpawnEggItem(ModEntityTypes.ORCA, CLEAR, CLEAR,
+            new String[]{"Male", "Female"}, new Item.Properties());
     public static final Item COMMON_OCTOPUS_SPAWN_EGG = new BfsSpawnEggItem(ModEntityTypes.COMMON_OCTOPUS, CLEAR, CLEAR, 4, new Item.Properties());
     public static final Item CARIBBEAN_REEF_OCTOPUS_SPAWN_EGG = new BfsSpawnEggItem(ModEntityTypes.CARIBBEAN_REEF_OCTOPUS, CLEAR, CLEAR, 0, new Item.Properties());
     public static final Item NAUTILUS_SPAWN_EGG = new BfsSpawnEggItem(ModEntityTypes.NAUTILUS, CLEAR, CLEAR, 2, new Item.Properties());
     public static final Item GIANT_MORAY_EEL_SPAWN_EGG = new BfsSpawnEggItem(ModEntityTypes.GIANT_MORAY_EEL, CLEAR, CLEAR, 3, new Item.Properties());
     public static final Item GREEN_SEA_TURTLE_SPAWN_EGG = new BfsSpawnEggItem(ModEntityTypes.GREEN_SEA_TURTLE, CLEAR, CLEAR, 3, new Item.Properties());
     public static final Item AMERICAN_LOBSTER_SPAWN_EGG = new BfsSpawnEggItem(ModEntityTypes.AMERICAN_LOBSTER, CLEAR, CLEAR,
-            new BfsSpawnEggItem.VariantRarity[]{DEF, DEF, DEF, RARE, RARE}, new Item.Properties());
+            new BfsSpawnEggItem.VariantRarity[]{DEF, DEF, DEF, RARE, RARE},
+            new String[]{null, null, null, "Blue", "Red"}, new Item.Properties());
     public static final Item BLACK_SEA_NETTLE_JELLYFISH_SPAWN_EGG = new BfsSpawnEggItem(ModEntityTypes.BLACK_SEA_NETTLE_JELLYFISH, CLEAR, CLEAR, 0, new Item.Properties());
     public static final Item CANNONBALL_JELLYFISH_SPAWN_EGG = new BfsSpawnEggItem(ModEntityTypes.CANNONBALL_JELLYFISH, CLEAR, CLEAR, 0, new Item.Properties());
     public static final Item ATLANTIC_COD_SPAWN_EGG = new BfsSpawnEggItem(ModEntityTypes.ATLANTIC_COD, CLEAR, CLEAR, 0, new Item.Properties());

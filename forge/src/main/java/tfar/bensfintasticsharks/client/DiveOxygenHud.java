@@ -14,16 +14,23 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import tfar.bensfintasticsharks.BensFintasticSharks;
 import tfar.bensfintasticsharks.dive.DiveOxygenManager;
 import tfar.bensfintasticsharks.dive.DiveSuitEligibility;
+import tfar.bensfintasticsharks.dive.DiveTravelController;
 
 /** Draws the local player's full-suit oxygen reserve as a compact textured dive gauge. */
 public final class DiveOxygenHud {
 
     public static final ResourceLocation BAR_TEXTURE = BensFintasticSharks.id("textures/gui/dive_oxygen_bar.png");
+    public static final ResourceLocation DASH_TEXTURE = BensFintasticSharks.id("textures/gui/dive_dash_bar.png");
     public static final int BAR_WIDTH = 182;
     public static final int BAR_HEIGHT = 12;
     public static final int TEXTURE_HEIGHT = 48;
     public static final int INNER_INSET_X = 3;
     public static final int INNER_WIDTH = BAR_WIDTH - INNER_INSET_X * 2;
+    public static final int DASH_WIDTH = 31;
+    public static final int DASH_HEIGHT = 11;
+    public static final int DASH_TEXTURE_HEIGHT = 33;
+    public static final int DASH_INNER_INSET_X = 2;
+    public static final int DASH_INNER_WIDTH = 26;
     public static final int DEFAULT_HUD_STACK_HEIGHT = 59;
     public static final int HUD_RESERVED_HEIGHT = 25;
 
@@ -107,6 +114,26 @@ public final class DiveOxygenHud {
             int rowV = fillRowV(ratio);
             graphics.blit(BAR_TEXTURE, x + INNER_INSET_X, y, INNER_INSET_X, rowV,
                     fillWidth, BAR_HEIGHT, BAR_WIDTH, TEXTURE_HEIGHT);
+        }
+
+        // Compact swim-dash thruster gauge beside the O2 bar while in water
+        if (minecraft.player != null && minecraft.player.isInWaterOrBubble()) {
+            int dashX = x + BAR_WIDTH + 5;
+            int dashY = y + 1;
+            float dashRatio = DiveTravelController.dashMeterRatio(minecraft.player);
+            boolean dashReady = DiveTravelController.isDashReady(minecraft.player);
+            boolean dashing = DiveTravelController.isSwimDashing(minecraft.player);
+            graphics.blit(DASH_TEXTURE, dashX, dashY, 0, 0, DASH_WIDTH, DASH_HEIGHT, DASH_WIDTH, DASH_TEXTURE_HEIGHT);
+            int dashFill = Math.round(DASH_INNER_WIDTH * dashRatio);
+            if (dashFill > 0) {
+                int dashRowV = (dashReady || dashing) ? DASH_HEIGHT * 2 : DASH_HEIGHT;
+                graphics.blit(DASH_TEXTURE, dashX + DASH_INNER_INSET_X, dashY,
+                        DASH_INNER_INSET_X, dashRowV, dashFill, DASH_HEIGHT, DASH_WIDTH, DASH_TEXTURE_HEIGHT);
+            }
+            int dashLabelColor = (dashReady || dashing) ? 0xFF9DF2FF : 0xFF7D95AA;
+            graphics.drawCenteredString(minecraft.font,
+                    Component.translatable("hud.bensfintasticsharks.dash_label"),
+                    dashX + DASH_WIDTH / 2, y - 10, dashLabelColor);
         }
         RenderSystem.disableBlend();
 

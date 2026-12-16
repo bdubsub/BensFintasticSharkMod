@@ -44,6 +44,10 @@ public final class DiveClientState {
                 long predictedRefill = elapsed * DiveOxygenManager.REAL_AIR_REFILL_TICKS;
                 return (int) Math.min(DiveOxygenManager.MAX_RESERVE_TICKS, remainingTicks + predictedRefill);
             }
+            if ("bubble_column".equals(oxygenMode) && remainingTicks < DiveOxygenManager.MAX_RESERVE_TICKS) {
+                long predictedRefill = elapsed * DiveOxygenManager.BUBBLE_COLUMN_REFILL_TICKS;
+                return (int) Math.min(DiveOxygenManager.MAX_RESERVE_TICKS, remainingTicks + predictedRefill);
+            }
             if ("empty".equals(oxygenMode)) {
                 return 0;
             }
