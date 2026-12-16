@@ -36,6 +36,10 @@ public final class DiveTravelController {
     private DiveTravelController() {
     }
 
+    public static boolean isSwimDashing(Player player) {
+        return player.getPersistentData().getInt(DASH_TICKS) > 0;
+    }
+
     public static boolean apply(Player player, Vec3 input) {
         DiveSuitEligibility.Result eligibility = DiveSuitEligibility.evaluate(player);
         Vec3 beforeVelocity = player.getDeltaMovement();
@@ -75,6 +79,7 @@ public final class DiveTravelController {
                 persistent.putInt(DASH_TICKS, dashTicks);
                 persistent.putBoolean(MODE_ACTIVE, true);
                 player.setSwimming(true);
+                player.setForcedPose(Pose.SWIMMING);
                 player.setPose(Pose.SWIMMING);
 
                 Vec3 look = player.getLookAngle();
@@ -155,6 +160,7 @@ public final class DiveTravelController {
         persistent.putInt(DASH_COOLDOWN, DASH_COOLDOWN_TICKS);
         player.setSwimming(false);
         player.setSprinting(false);
+        player.setForcedPose(player.isCrouching() ? Pose.CROUCHING : Pose.STANDING);
     }
 
     private static void clearDashState(Player player) {

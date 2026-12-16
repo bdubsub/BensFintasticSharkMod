@@ -116,6 +116,9 @@ public final class BfsDiveGameTests {
                     "swim dash must be owned by DiveTravelController");
             helper.assertTrue(player.isSwimming(),
                     "sprinting forward underwater in full suit must activate brief swim animation");
+            helper.assertTrue(DiveTravelController.isSwimDashing(player)
+                            && player.getForcedPose() == net.minecraft.world.entity.Pose.SWIMMING,
+                    "active swim dash must hold Pose.SWIMMING against standing forced pose");
             helper.assertTrue(player.getDeltaMovement().horizontalDistance() > 0.15D,
                     "swim dash must provide forward underwater burst speed");
 
@@ -123,8 +126,10 @@ public final class BfsDiveGameTests {
                 player.setPos(helper.absolutePos(new BlockPos(3, 6, 3)).getCenter());
                 DiveTravelController.apply(player, forward);
             }
-            helper.assertTrue(!player.isSwimming(),
+            helper.assertTrue(!player.isSwimming() && !DiveTravelController.isSwimDashing(player),
                     "swim dash must end and exit swimming animation after DASH_DURATION_TICKS");
+            helper.assertTrue(player.getForcedPose() == net.minecraft.world.entity.Pose.STANDING,
+                    "ending swim dash must restore upright dive standing pose");
 
             player.setSprinting(true);
             DiveTravelController.apply(player, forward);

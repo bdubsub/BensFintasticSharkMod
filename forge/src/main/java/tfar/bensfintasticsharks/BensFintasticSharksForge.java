@@ -123,7 +123,11 @@ public class BensFintasticSharksForge {
             if (vehicle !=  null &&vehicle.getType().is(ModTags.EntityTypes.SHARKS)) {
                 event.player.setForcedPose(Pose.SWIMMING);
             } else if (DiveSuitEligibility.evaluate(event.player).eligible()) {
-                event.player.setForcedPose(event.player.isCrouching() ? Pose.CROUCHING : Pose.STANDING);
+                if (tfar.bensfintasticsharks.dive.DiveTravelController.isSwimDashing(event.player)) {
+                    event.player.setForcedPose(Pose.SWIMMING);
+                } else {
+                    event.player.setForcedPose(event.player.isCrouching() ? Pose.CROUCHING : Pose.STANDING);
+                }
             } else {
                 event.player.setForcedPose(null);
             }
