@@ -31,7 +31,7 @@ public final class DiveArmorSkinLayerHandler {
 
     public static boolean hidesLowerOuterLayers(Player player) {
         return player.getItemBySlot(EquipmentSlot.LEGS).is(ModItems.DIVE_LEGGINGS)
-                && player.getItemBySlot(EquipmentSlot.FEET).is(ModItems.DIVE_BOOTS);
+                || player.getItemBySlot(EquipmentSlot.FEET).is(ModItems.DIVE_BOOTS);
     }
 
     @SubscribeEvent

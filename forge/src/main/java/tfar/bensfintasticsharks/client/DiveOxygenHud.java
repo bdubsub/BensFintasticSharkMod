@@ -1,21 +1,31 @@
 package tfar.bensfintasticsharks.client;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.RenderGuiOverlayEvent;
 import net.minecraftforge.client.gui.overlay.ForgeGui;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import tfar.bensfintasticsharks.BensFintasticSharks;
 import tfar.bensfintasticsharks.dive.DiveOxygenManager;
 import tfar.bensfintasticsharks.dive.DiveSuitEligibility;
 
-/** Draws the local player's full-suit oxygen reserve as a compact, per-tick bar. */
+/** Draws the local player's full-suit oxygen reserve as a compact textured dive gauge. */
 public final class DiveOxygenHud {
 
+    public static final ResourceLocation BAR_TEXTURE = BensFintasticSharks.id("textures/gui/dive_oxygen_bar.png");
+    public static final int BAR_WIDTH = 182;
+    public static final int BAR_HEIGHT = 12;
+    public static final int TEXTURE_HEIGHT = 48;
+    public static final int INNER_INSET_X = 3;
+    public static final int INNER_WIDTH = BAR_WIDTH - INNER_INSET_X * 2;
     public static final int DEFAULT_HUD_STACK_HEIGHT = 59;
-    public static final int HUD_RESERVED_HEIGHT = 22;
+    public static final int HUD_RESERVED_HEIGHT = 25;
 
     public static boolean shouldDisplay(Player player) {
         return player != null
@@ -30,7 +40,26 @@ public final class DiveOxygenHud {
 
     public static int barY(int screenHeight, int hudStackHeight) {
         int effectiveStack = Math.max(hudStackHeight, 49);
-        return screenHeight - effectiveStack - 2;
+        return screenHeight - effectiveStack - 5;
+    }
+
+    public static int fillRowV(float ratio) {
+        if (ratio >= 0.30f) return BAR_HEIGHT;      // Healthy aqua-blue fill
+        if (ratio >= 0.15f) return BAR_HEIGHT * 2;  // Low oxygen amber-yellow warning
+        return BAR_HEIGHT * 3;                      // Critical oxygen crimson-red alert
+    }
+
+    public static int labelColor(float ratio) {
+        if (ratio >= 0.30f) return 0xFFB8ECFF;
+        if (ratio >= 0.15f) return 0xFFFFE07A;
+        return 0xFFFF6E6E;
+    }
+
+    public static String formatRemainingTime(int remainingTicks) {
+        int totalSeconds = Math.max(0, (remainingTicks + 19) / 20);
+        int minutes = totalSeconds / 60;
+        int seconds = totalSeconds % 60;
+        return String.format("%d:%02d", minutes, seconds);
     }
 
     private static int estimatedRemainingTicks(Minecraft minecraft) {
@@ -57,30 +86,30 @@ public final class DiveOxygenHud {
         if (minecraft.level == null || minecraft.options.hideGui || !shouldDisplay(minecraft.player)) return;
 
         int remaining = estimatedRemainingTicks(minecraft);
-        float ratio = remaining / (float) DiveOxygenManager.MAX_RESERVE_TICKS;
-        int width = 180;
-        int height = 7;
+        float ratio = Mth.clamp(remaining / (float) DiveOxygenManager.MAX_RESERVE_TICKS, 0.0f, 1.0f);
         int hudStackHeight = minecraft.gui instanceof ForgeGui forgeGui
                 ? Math.max(forgeGui.leftHeight, forgeGui.rightHeight)
                 : DEFAULT_HUD_STACK_HEIGHT;
-        int x = (event.getWindow().getGuiScaledWidth() - width) / 2;
+        int x = (event.getWindow().getGuiScaledWidth() - BAR_WIDTH) / 2;
         int y = barY(event.getWindow().getGuiScaledHeight(), hudStackHeight);
         var graphics = event.getGuiGraphics();
-        graphics.drawCenteredString(minecraft.font, Component.translatable("hud.bensfintasticsharks.oxygen_label"),
-                x + width / 2, y - 11, 0xFFE8F5FF);
-        graphics.fill(x - 1, y - 1, x + width + 1, y + height + 1, 0xB0000000);
-        graphics.fill(x, y, x + width, y + height, 0xFF202830);
-        int fillWidth = Math.round(width * ratio);
+
+        Component label = Component.translatable("hud.bensfintasticsharks.oxygen_label")
+                .append(" ")
+                .append(formatRemainingTime(remaining));
+        graphics.drawCenteredString(minecraft.font, label, x + BAR_WIDTH / 2, y - 10, labelColor(ratio));
+
+        RenderSystem.enableBlend();
+        // Empty metal gauge backdrop + chamfered frame
+        graphics.blit(BAR_TEXTURE, x, y, 0, 0, BAR_WIDTH, BAR_HEIGHT, BAR_WIDTH, TEXTURE_HEIGHT);
+        int fillWidth = Math.round(INNER_WIDTH * ratio);
         if (fillWidth > 0) {
-            int red = ratio < 0.5f ? 255 : Math.round(510.0f * (1.0f - ratio));
-            int green = ratio < 0.5f ? Math.round(440.0f * ratio) : 220;
-            int color = 0xFF000000 | red << 16 | green << 8 | 0x50;
-            graphics.fill(x, y, x + fillWidth, y + height, color);
+            int rowV = fillRowV(ratio);
+            graphics.blit(BAR_TEXTURE, x + INNER_INSET_X, y, INNER_INSET_X, rowV,
+                    fillWidth, BAR_HEIGHT, BAR_WIDTH, TEXTURE_HEIGHT);
         }
-        for (int segment = 1; segment < 20; segment++) {
-            int marker = x + segment * width / 20;
-            graphics.fill(marker, y, marker + 1, y + height, 0x55202028);
-        }
+        RenderSystem.disableBlend();
+
         if (minecraft.gui instanceof ForgeGui forgeGui) {
             int reserved = Math.max(hudStackHeight, 49) + HUD_RESERVED_HEIGHT;
             forgeGui.leftHeight = Math.max(forgeGui.leftHeight, reserved);

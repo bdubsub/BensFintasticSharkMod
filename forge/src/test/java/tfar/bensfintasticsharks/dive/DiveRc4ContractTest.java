@@ -65,13 +65,19 @@ class DiveRc4ContractTest {
         int screenHeight = 240;
         int armorTop = screenHeight - 49;
         int defaultBarY = DiveOxygenHud.barY(screenHeight, DiveOxygenHud.DEFAULT_HUD_STACK_HEIGHT);
-        assertTrue(defaultBarY + 8 <= armorTop - 3,
+        assertTrue(defaultBarY + DiveOxygenHud.BAR_HEIGHT <= armorTop - 3,
                 "oxygen bar bottom border should stay clear above armor/air rows: " + defaultBarY);
 
         int absorptionBarY = DiveOxygenHud.barY(screenHeight, 69);
         assertTrue(absorptionBarY < defaultBarY,
                 "oxygen bar should shift upward when extra survival rows are present");
-        assertEquals(screenHeight - 71, absorptionBarY);
+        assertEquals(screenHeight - 74, absorptionBarY);
+
+        assertEquals(DiveOxygenHud.BAR_HEIGHT, DiveOxygenHud.fillRowV(0.75f));
+        assertEquals(DiveOxygenHud.BAR_HEIGHT * 2, DiveOxygenHud.fillRowV(0.25f));
+        assertEquals(DiveOxygenHud.BAR_HEIGHT * 3, DiveOxygenHud.fillRowV(0.10f));
+        assertEquals("5:00", DiveOxygenHud.formatRemainingTime(6000));
+        assertEquals("0:00", DiveOxygenHud.formatRemainingTime(0));
 
         assertFalse(DiveOxygenHud.shouldSuppressVanillaAir(null, 100));
         assertFalse(DiveOxygenHud.shouldSuppressVanillaAir(null, 0));
