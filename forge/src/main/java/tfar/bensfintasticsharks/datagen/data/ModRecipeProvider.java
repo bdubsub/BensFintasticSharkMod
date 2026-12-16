@@ -100,27 +100,29 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_shark_teeth",has(ModTags.Items.SHARK_TEETH))
                 .save(consumer);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.CODEX_PAGE)
-                .define('p',ModItems.LOST_MANUSCRIPT)
-                .pattern("ppp")
-                .pattern("ppp")
-                .pattern("ppp")
-                .unlockedBy("has_lost_manuscript",has(ModItems.LOST_MANUSCRIPT))
-                .save(consumer);
+        if (tfar.bensfintasticsharks.item.SharkCodexItem.ENABLED) {
+            ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.CODEX_PAGE)
+                    .define('p',ModItems.LOST_MANUSCRIPT)
+                    .pattern("ppp")
+                    .pattern("ppp")
+                    .pattern("ppp")
+                    .unlockedBy("has_lost_manuscript",has(ModItems.LOST_MANUSCRIPT))
+                    .save(consumer);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.CODEX_VOLUME)
-                .define('p',ModItems.CODEX_PAGE)
-                .pattern("ppp")
-                .pattern("ppp")
-                .pattern("ppp")
-                .unlockedBy(getHasName(ModItems.CODEX_PAGE),has(ModItems.CODEX_PAGE))
-                .save(consumer);
+            ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.CODEX_VOLUME)
+                    .define('p',ModItems.CODEX_PAGE)
+                    .pattern("ppp")
+                    .pattern("ppp")
+                    .pattern("ppp")
+                    .unlockedBy(getHasName(ModItems.CODEX_PAGE),has(ModItems.CODEX_PAGE))
+                    .save(consumer);
 
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC,ModItems.SHARK_CODEX)
-                .requires(Items.BOOK).requires(ModTags.Items.SHARK_TEETH)
-                .requires(Items.BLUE_DYE).requires(Items.TROPICAL_FISH_BUCKET)
-                .unlockedBy("has_shark_teeth",has(ModTags.Items.SHARK_TEETH))
-                .save(consumer);
+            ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC,ModItems.SHARK_CODEX)
+                    .requires(Items.BOOK).requires(ModTags.Items.SHARK_TEETH)
+                    .requires(Items.BLUE_DYE).requires(Items.TROPICAL_FISH_BUCKET)
+                    .unlockedBy("has_shark_teeth",has(ModTags.Items.SHARK_TEETH))
+                    .save(consumer);
+        }
 
         // Shark Trident (Ben's corrected recipe): a vanilla Trident centered, with the three
         // shark teeth around it — Common Thresher + Great White on the top row, Great Hammerhead

@@ -28,6 +28,12 @@ import java.util.function.Consumer;
 public class SharkCodexItem extends Item {
 
     /**
+     * Disabled until Capitán Ben authors the final codex pages.
+     * Flip to {@code true} to re-enable the book reader, creative tab entry, recipes, and advancements.
+     */
+    public static final boolean ENABLED = false;
+
+    /**
      * Set by the Forge client init to a function that opens the book reader.
      * Default is a no-op so the dedicated server can load this class fine.
      */
@@ -40,6 +46,9 @@ public class SharkCodexItem extends Item {
     @Override
     public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level level, Player player, @NotNull InteractionHand hand) {
         ItemStack codex = player.getItemInHand(hand);
+        if (!ENABLED) {
+            return InteractionResultHolder.pass(codex);
+        }
         if (!level.isClientSide) {
             return InteractionResultHolder.success(codex);
         }

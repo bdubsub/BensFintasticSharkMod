@@ -9,13 +9,14 @@ import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.core.animation.Animation;
 import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.RawAnimation;
-import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class AmericanLobsterEntityForge extends AmericanLobsterEntity implements GeoEntity {
 
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("animation.american_lobster.idle");
     private static final RawAnimation CRAWL = RawAnimation.begin().thenLoop("animation.american_lobster.crawl");
+    private static final RawAnimation SWIM = RawAnimation.begin().thenLoop("animation.american_lobster.swim");
+    private static final RawAnimation BEACHED = RawAnimation.begin().thenLoop("animation.american_lobster.beached");
     private static final RawAnimation SNIP = RawAnimation.begin().then("animation.american_lobster.snip", Animation.LoopType.PLAY_ONCE);
     private static final RawAnimation DEATH = RawAnimation.begin().thenPlayAndHold("animation.american_lobster.death");
 
@@ -41,7 +42,10 @@ public class AmericanLobsterEntityForge extends AmericanLobsterEntity implements
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, "controller", 5, event -> {
             if (!this.isInWaterOrBubble()) {
-                return PlayState.STOP;
+                return event.setAndContinue(BEACHED);
+            }
+            if (!this.onGround() && !isResting()) {
+                return event.setAndContinue(SWIM);
             }
             // Resting lobster plays idle, otherwise crawl. isMoving() returns false too
             // often between brain ticks to drive this cleanly, so we use the entity's

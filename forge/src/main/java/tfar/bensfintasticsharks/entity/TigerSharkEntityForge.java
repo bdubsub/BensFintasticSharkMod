@@ -9,14 +9,17 @@ import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.core.animation.Animation;
 import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.RawAnimation;
+import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class TigerSharkEntityForge extends TigerSharkEntity implements GeoEntity {
 
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("animation.tigershark.idle");
-    private static final RawAnimation SWIM = RawAnimation.begin().thenLoop("animation.tigershark.swim");
-    private static final RawAnimation FAST_SWIM = RawAnimation.begin().thenLoop("animation.tigershark.fast_swim");
-    private static final RawAnimation BITE = RawAnimation.begin().then("animation.tigershark.bite", Animation.LoopType.PLAY_ONCE);
+    private static final RawAnimation SWIM = RawAnimation.begin().thenLoop("animation.tigershark.swim_new");
+    private static final RawAnimation FAST_SWIM = RawAnimation.begin().thenLoop("animation.tigershark.fast_swim_new");
+    private static final RawAnimation BITE = RawAnimation.begin().then("animation.tigershark.bite_new2", Animation.LoopType.PLAY_ONCE);
+    private static final RawAnimation THRASH = RawAnimation.begin().thenLoop("animation.tigershark.thrash");
+    private static final RawAnimation BEACHED = RawAnimation.begin().thenLoop("animation.tigershark.beached");
     private static final RawAnimation DEATH = RawAnimation.begin().thenPlayAndHold("animation.tigershark.death");
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
@@ -50,12 +53,19 @@ public class TigerSharkEntityForge extends TigerSharkEntity implements GeoEntity
         // controller no longer retriggers every prey scan.
         controllers.add(new AnimationController<>(this, "controller", 5, event -> {
             if (!this.isInWaterOrBubble()) {
-                return event.setAndContinue(IDLE);
+                return event.setAndContinue(BEACHED);
             }
             return event.setAndContinue(getSharkState() == SharkState.HOSTILE ? FAST_SWIM : SWIM);
         }).setAnimationSpeedHandler(e -> tfar.bensfintasticsharks.ModAnimations.swimClipSpeed(this))
                 .triggerableAnim("bite", BITE)
                 .triggerableAnim("death", DEATH));
+
+        controllers.add(new AnimationController<>(this, "thrash_controller", 5, event -> {
+            if (!this.getPassengers().isEmpty()) {
+                return event.setAndContinue(THRASH);
+            }
+            return PlayState.STOP;
+        }));
     }
 
     @Override

@@ -63,4 +63,35 @@ class DiveArmorGeometryTest {
         }
         assertEquals(19, checked);
     }
+
+    @Test
+    void bootAndLegDownFacesStayInBoundsAndAvoidHelmetUvRegion() throws Exception {
+        Path geometry = Path.of("../common/src/main/resources/assets/bensfintasticsharks/geo/item/armor/dive_armor.geo.json");
+        JsonObject model = JsonParser.parseString(Files.readString(geometry)).getAsJsonObject()
+                .getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject();
+        int checked = 0;
+        for (var element : model.getAsJsonArray("bones")) {
+            JsonObject bone = element.getAsJsonObject();
+            String name = bone.get("name").getAsString();
+            if (!name.equals("armorRightLeg") && !name.equals("armorRightBoot")
+                    && !name.equals("armorLeftLeg") && !name.equals("armorLeftBoot")) continue;
+            for (var cubeEl : bone.getAsJsonArray("cubes")) {
+                JsonObject down = cubeEl.getAsJsonObject().getAsJsonObject("uv").getAsJsonObject("down");
+                int u = down.getAsJsonArray("uv").get(0).getAsInt();
+                int v = down.getAsJsonArray("uv").get(1).getAsInt();
+                int su = down.getAsJsonArray("uv_size").get(0).getAsInt();
+                int sv = down.getAsJsonArray("uv_size").get(1).getAsInt();
+                int y0 = Math.min(v, v + sv);
+                int y1 = Math.max(v, v + sv);
+                int x0 = Math.min(u, u + su);
+                int x1 = Math.max(u, u + su);
+                assertTrue(x0 >= 0 && x1 <= 128 && y0 >= 0 && y1 <= 128,
+                        name + " down face UV out of bounds: " + down);
+                boolean hitsGoldHelmet = x0 == 8 && x1 == 12 && y0 == 50 && y1 == 54;
+                assertTrue(!hitsGoldHelmet, name + " down face must not sample helmet gold pixels");
+                checked++;
+            }
+        }
+        assertEquals(12, checked);
+    }
 }

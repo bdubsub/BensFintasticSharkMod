@@ -37,11 +37,11 @@ public class ModItems {
     public static final Item TIGER_SHARK_SPAWN_EGG = new BfsSpawnEggItem(ModEntityTypes.TIGER_SHARK, CLEAR, CLEAR,
             new BfsSpawnEggItem.VariantRarity[]{DEF, DEF, DEF, RARE}, new Item.Properties());
     public static final Item OCEANIC_WHITETIP_SHARK_SPAWN_EGG = new BfsSpawnEggItem(ModEntityTypes.OCEANIC_WHITETIP_SHARK, CLEAR, CLEAR,
-            new BfsSpawnEggItem.VariantRarity[]{DEF, DEF, DEF, DEF, RARE, DEF}, new Item.Properties());
+            new BfsSpawnEggItem.VariantRarity[]{DEF, DEF, DEF, DEF, DEF, RARE}, new Item.Properties());
     public static final Item SANDTIGER_SHARK_SPAWN_EGG = new BfsSpawnEggItem(ModEntityTypes.SANDTIGER_SHARK, CLEAR, CLEAR, 3, new Item.Properties());
     public static final Item BLACKTIP_REEF_SHARK_SPAWN_EGG = new BfsSpawnEggItem(ModEntityTypes.BLACKTIP_REEF_SHARK, CLEAR, CLEAR, 4, new Item.Properties());
     public static final Item BOTTLENOSE_DOLPHIN_SPAWN_EGG = new BfsSpawnEggItem(ModEntityTypes.BOTTLENOSE_DOLPHIN, CLEAR, CLEAR, 5, new Item.Properties());
-    public static final Item ORCA_SPAWN_EGG = new BfsSpawnEggItem(ModEntityTypes.ORCA, CLEAR, CLEAR, 0, new Item.Properties());
+    public static final Item ORCA_SPAWN_EGG = new BfsSpawnEggItem(ModEntityTypes.ORCA, CLEAR, CLEAR, 2, new Item.Properties());
     public static final Item COMMON_OCTOPUS_SPAWN_EGG = new BfsSpawnEggItem(ModEntityTypes.COMMON_OCTOPUS, CLEAR, CLEAR, 4, new Item.Properties());
     public static final Item CARIBBEAN_REEF_OCTOPUS_SPAWN_EGG = new BfsSpawnEggItem(ModEntityTypes.CARIBBEAN_REEF_OCTOPUS, CLEAR, CLEAR, 0, new Item.Properties());
     public static final Item NAUTILUS_SPAWN_EGG = new BfsSpawnEggItem(ModEntityTypes.NAUTILUS, CLEAR, CLEAR, 2, new Item.Properties());

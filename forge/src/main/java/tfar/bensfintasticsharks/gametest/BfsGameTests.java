@@ -433,9 +433,15 @@ public final class BfsGameTests {
 
     @GameTest(template = "empty", batch = "bfs_algae_navigation_tiger", timeoutTicks = 900)
     public static void tigerSharkNavigatesThroughAllAlgaeForms(GameTestHelper helper) {
+        helper.getLevel().getGameRules()
+                .getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING)
+                .set(false, helper.getLevel().getServer());
         prepareAlgaeNavigationCorridor(helper);
         clearAquaticFixtureEntities(helper, new BlockPos(1, 1, 1), new BlockPos(24, 5, 8));
         TigerSharkEntity shark = helper.spawn(ModEntityTypes.TIGER_SHARK, new BlockPos(3, 2, 4));
+        helper.getLevel().getEntitiesOfClass(LivingEntity.class, shark.getBoundingBox().inflate(64.0D),
+                        entity -> entity != shark && !(entity instanceof Player))
+                .forEach(LivingEntity::discard);
         shark.getBrain().removeAllBehaviors();
         shark.goalSelector.removeAllGoals(goal -> true);
         shark.targetSelector.removeAllGoals(goal -> true);

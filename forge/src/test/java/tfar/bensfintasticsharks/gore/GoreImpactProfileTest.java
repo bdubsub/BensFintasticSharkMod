@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GoreImpactProfileTest {
     private static final GoreDebugSettings.Settings DEFAULTS =
-            new GoreDebugSettings.Settings(14, 0.45F, 28, 0.85F, 140, 5, 0.48F, 120);
+            new GoreDebugSettings.Settings(14, 0.45F, 28, 0.85F, 36, 5, 0.48F, 120);
 
     @Test
     void damageKindDistinguishesBitesThrashAndKills() {

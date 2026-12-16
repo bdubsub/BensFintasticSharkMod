@@ -5,6 +5,7 @@ import net.minecraft.Util;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
+import software.bernie.geckolib.renderer.GeoEntityRenderer;
 import tfar.bensfintasticsharks.BensFintasticSharks;
 import tfar.bensfintasticsharks.entity.GreatHammerheadSharkEntity;
 import tfar.bensfintasticsharks.entity.GreatHammerheadSharkEntityForge;
@@ -12,7 +13,7 @@ import tfar.bensfintasticsharks.entity.GreatHammerheadSharkEntityForge;
 import java.util.Locale;
 import java.util.Map;
 
-public class GreatHammerheadRenderer extends BfsGeoEntityRenderer<GreatHammerheadSharkEntityForge> {
+public class GreatHammerheadRenderer extends GeoEntityRenderer<GreatHammerheadSharkEntityForge> {
 
     private static final Map<GreatHammerheadSharkEntity.Variant, ResourceLocation> TEXTURE_BY_TYPE = Util.make(Maps.newHashMap(), (map) -> {
         for(GreatHammerheadSharkEntity.Variant variant : GreatHammerheadSharkEntity.Variant.values()) {

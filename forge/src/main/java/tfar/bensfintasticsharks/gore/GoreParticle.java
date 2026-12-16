@@ -12,7 +12,7 @@ import net.minecraft.util.Mth;
 public final class GoreParticle extends TextureSheetParticle {
     public enum Role { PARTICLE, DROPLET, MIST, WOUND, REMAINS }
     private static final float DROPLET_SCALE_RATIO = 0.42F;
-    private static volatile Tuning tuning = new Tuning(0.45F, 28, 0.85F, 140, 0.48F, 120, false);
+    private static volatile Tuning tuning = new Tuning(0.45F, 28, 0.85F, 36, 0.48F, 120, false);
 
     private final SpriteSet sprites;
     private final float baseAlpha;

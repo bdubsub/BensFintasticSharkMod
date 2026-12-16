@@ -9,10 +9,11 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
+import software.bernie.geckolib.renderer.GeoEntityRenderer;
 import tfar.bensfintasticsharks.BensFintasticSharks;
 import tfar.bensfintasticsharks.entity.CommonOctopusEntityForge;
 
-public class CommonOctopusRenderer extends BfsGeoEntityRenderer<CommonOctopusEntityForge> {
+public class CommonOctopusRenderer extends GeoEntityRenderer<CommonOctopusEntityForge> {
 
     private static final Map<CommonOctopusEntity.Variant, ResourceLocation> TEXTURE_BY_VARIANT = Util.make(Maps.newHashMap(), m -> {
         for (CommonOctopusEntity.Variant v : CommonOctopusEntity.Variant.values()) {

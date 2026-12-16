@@ -12,8 +12,9 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 public class GreenSeaTurtleEntityForge extends GreenSeaTurtleEntity implements GeoEntity {
 
     private static final RawAnimation IDLE_SWIM = RawAnimation.begin().thenLoop("animation.green_sea_turtle.idle_swim");
-    private static final RawAnimation SWIM = RawAnimation.begin().thenLoop("animation.green_sea_turtle.swim");
-    private static final RawAnimation CRAWL = RawAnimation.begin().thenLoop("animation.green_sea_turtle.crawl");
+    private static final RawAnimation SWIM = RawAnimation.begin().thenLoop("animation.green_sea_turtle.swim_new");
+    private static final RawAnimation SWIM_FAST = RawAnimation.begin().thenLoop("animation.green_sea_turtle.swim_fast");
+    private static final RawAnimation CRAWL = RawAnimation.begin().thenLoop("animation.green_sea_turtle.crawl_new");
     private static final RawAnimation CRAWL_IDLE = RawAnimation.begin().thenLoop("animation.green_sea_turtle.crawl_idle");
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
@@ -48,7 +49,11 @@ public class GreenSeaTurtleEntityForge extends GreenSeaTurtleEntity implements G
         controllers.add(new AnimationController<>(this, "controller", 8, event -> {
             boolean inWater = this.isInWaterOrBubble();
             if (latchedMoving) {
-                return event.setAndContinue(inWater ? SWIM : CRAWL);
+                if (inWater) {
+                    return event.setAndContinue(this.getDeltaMovement().horizontalDistanceSqr() > 0.03
+                            ? SWIM_FAST : SWIM);
+                }
+                return event.setAndContinue(CRAWL);
             }
             return event.setAndContinue(inWater ? IDLE_SWIM : CRAWL_IDLE);
         }));

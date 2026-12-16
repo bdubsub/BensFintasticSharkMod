@@ -32,6 +32,7 @@ public class ModClientForge {
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new GrabClientHandler());
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new DiveOxygenHud());
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new DiveArmorSkinLayerHandler());
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new BfsCreativeTooltipHandler());
         BfsClientDebugManager.register(net.minecraftforge.common.MinecraftForge.EVENT_BUS);
     }
 
@@ -53,7 +54,9 @@ public class ModClientForge {
         // Wire the Shark Codex book-reader opener. The common SharkCodexItem keeps a
         // no-op Consumer by default so the dedicated server can load that class
         // without touching client-only GUI types.
-        SharkCodexItem.CLIENT_OPENER = SharkCodexClient::openReader;
+        if (SharkCodexItem.ENABLED) {
+            SharkCodexItem.CLIENT_OPENER = SharkCodexClient::openReader;
+        }
     }
 
     static void renderers(final EntityRenderersEvent.RegisterRenderers event) {

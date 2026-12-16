@@ -60,6 +60,7 @@ class BfsVariantSelectionTest {
         var egg = BfsSpawnEggItem.VariantRarity.EASTER_EGG;
         var greatWhite = new BfsSpawnEggItem.VariantRarity[]{def, def, def, rare, rare, egg, egg};
         var thresher = new BfsSpawnEggItem.VariantRarity[]{def, rare, rare, egg};
+        var whitetip = new BfsSpawnEggItem.VariantRarity[]{def, def, def, def, def, rare};
         var lobster = new BfsSpawnEggItem.VariantRarity[]{def, def, def, rare, rare};
 
         assertEquals(ChatFormatting.GRAY, BfsSpawnEggItem.variantColor(0, greatWhite));
@@ -74,6 +75,10 @@ class BfsVariantSelectionTest {
         assertEquals(ChatFormatting.RED, BfsSpawnEggItem.variantColor(1, thresher));
         assertEquals(ChatFormatting.RED, BfsSpawnEggItem.variantColor(2, thresher));
         assertEquals(ChatFormatting.GOLD, BfsSpawnEggItem.variantColor(3, thresher));
+
+        assertEquals(ChatFormatting.GRAY, BfsSpawnEggItem.variantColor(0, whitetip));
+        assertEquals(ChatFormatting.GRAY, BfsSpawnEggItem.variantColor(4, whitetip));
+        assertEquals(ChatFormatting.RED, BfsSpawnEggItem.variantColor(5, whitetip));
 
         assertEquals(ChatFormatting.GRAY, BfsSpawnEggItem.variantColor(2, lobster));
         assertEquals(ChatFormatting.RED, BfsSpawnEggItem.variantColor(3, lobster));

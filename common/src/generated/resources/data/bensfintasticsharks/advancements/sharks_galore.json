@@ -1,5 +1,5 @@
 {
-  "parent": "bensfintasticsharks:shark_codex",
+  "parent": "bensfintasticsharks:root",
   "criteria": {
     "bensfintasticsharks:blacktip_reef_shark": {
       "conditions": {

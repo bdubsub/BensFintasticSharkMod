@@ -1,19 +1,38 @@
 package tfar.bensfintasticsharks.entity;
 
+import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.ByIdMap;
+import net.minecraft.util.RandomSource;
+import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-public class OrcaEntity extends BfsAquaticEntity<OrcaEntity> {
+import java.util.function.IntFunction;
+
+public class OrcaEntity extends BfsAquaticEntity<OrcaEntity> implements BfsVariantHolder {
+
+    private static final EntityDataAccessor<Integer> DATA_VARIANT =
+            SynchedEntityData.defineId(OrcaEntity.class, EntityDataSerializers.INT);
 
     private int airTicks;
     private int breachTicks;
@@ -21,6 +40,91 @@ public class OrcaEntity extends BfsAquaticEntity<OrcaEntity> {
     protected OrcaEntity(EntityType<OrcaEntity> type, Level level) {
         super(type, level);
         this.airTicks = 600 + level.getRandom().nextInt(601);
+    }
+
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(DATA_VARIANT, Variant.MALE.getId());
+    }
+
+    public Variant getVariant() {
+        return Variant.byId(this.entityData.get(DATA_VARIANT));
+    }
+
+    public void setVariant(Variant variant) {
+        this.entityData.set(DATA_VARIANT, variant.getId());
+    }
+
+    public boolean isFemale() {
+        return getVariant() == Variant.FEMALE;
+    }
+
+    @Override
+    public int bfsVariantCount() {
+        return Variant.values().length;
+    }
+
+    @Override
+    public void setBfsVariantId(int id) {
+        int n = bfsVariantCount();
+        setVariant(Variant.byId(((id % n) + n) % n));
+    }
+
+    @Override
+    public void readAdditionalSaveData(@NotNull CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        if (tag.contains("Variant")) {
+            setVariant(Variant.byId(tag.getInt("Variant")));
+        }
+    }
+
+    @Override
+    public void addAdditionalSaveData(@NotNull CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putInt("Variant", getVariant().getId());
+    }
+
+    @Override
+    public SpawnGroupData finalizeSpawn(@NotNull ServerLevelAccessor level, @NotNull DifficultyInstance diff,
+                                        @NotNull MobSpawnType reason, @Nullable SpawnGroupData data,
+                                        @Nullable CompoundTag tag) {
+        this.setVariant(Variant.getSpawnVariant(level.getRandom()));
+        return super.finalizeSpawn(level, diff, reason, data, tag);
+    }
+
+    public enum Variant implements StringRepresentable {
+        MALE(0, "male"),
+        FEMALE(1, "female");
+
+        private static final IntFunction<Variant> BY_ID =
+                ByIdMap.continuous(Variant::getId, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
+        public static final Codec<Variant> CODEC = StringRepresentable.fromEnum(Variant::values);
+
+        private final int id;
+        private final String name;
+
+        Variant(int id, String name) {
+            this.id = id;
+            this.name = name;
+        }
+
+        public int getId() {
+            return id;
+        }
+
+        @Override
+        public @NotNull String getSerializedName() {
+            return name;
+        }
+
+        public static Variant byId(int id) {
+            return BY_ID.apply(id);
+        }
+
+        public static Variant getSpawnVariant(RandomSource random) {
+            return random.nextBoolean() ? FEMALE : MALE;
+        }
     }
 
     public static AttributeSupplier.Builder createAttributes() {

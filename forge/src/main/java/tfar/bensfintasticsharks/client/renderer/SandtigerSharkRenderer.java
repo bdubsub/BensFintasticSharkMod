@@ -9,10 +9,11 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
+import software.bernie.geckolib.renderer.GeoEntityRenderer;
 import tfar.bensfintasticsharks.BensFintasticSharks;
 import tfar.bensfintasticsharks.entity.SandtigerSharkEntityForge;
 
-public class SandtigerSharkRenderer extends BfsGeoEntityRenderer<SandtigerSharkEntityForge> {
+public class SandtigerSharkRenderer extends GeoEntityRenderer<SandtigerSharkEntityForge> {
 
     private static final Map<SandtigerSharkEntity.Variant, ResourceLocation> TEXTURE_BY_VARIANT = Util.make(Maps.newHashMap(), m -> {
         for (SandtigerSharkEntity.Variant v : SandtigerSharkEntity.Variant.values()) {

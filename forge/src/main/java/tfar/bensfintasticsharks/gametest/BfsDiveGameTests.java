@@ -97,6 +97,45 @@ public final class BfsDiveGameTests {
         });
     }
 
+    @GameTest(template = "empty", batch = "bfs_dive", timeoutTicks = 60)
+    public static void fullSuitUnderwaterSwimDashIsBriefAndHasCooldown(GameTestHelper helper) {
+        prepareWater(helper);
+        Player player = makePlayer(helper, new BlockPos(3, 5, 3));
+        equipFullSuit(player);
+        helper.runAfterDelay(5, () -> {
+            player.setPos(helper.absolutePos(new BlockPos(3, 6, 3)).getCenter());
+            player.setYRot(0.0F);
+            player.setXRot(0.0F);
+            player.setOnGround(false);
+            player.setDeltaMovement(Vec3.ZERO);
+            player.setSprinting(true);
+            player.tick();
+
+            Vec3 forward = new Vec3(0.0D, 0.0D, 1.0D);
+            helper.assertTrue(DiveTravelController.apply(player, forward),
+                    "swim dash must be owned by DiveTravelController");
+            helper.assertTrue(player.isSwimming(),
+                    "sprinting forward underwater in full suit must activate brief swim animation");
+            helper.assertTrue(player.getDeltaMovement().horizontalDistance() > 0.15D,
+                    "swim dash must provide forward underwater burst speed");
+
+            for (int tick = 1; tick < DiveTravelController.DASH_DURATION_TICKS; tick++) {
+                player.setPos(helper.absolutePos(new BlockPos(3, 6, 3)).getCenter());
+                DiveTravelController.apply(player, forward);
+            }
+            helper.assertTrue(!player.isSwimming(),
+                    "swim dash must end and exit swimming animation after DASH_DURATION_TICKS");
+
+            player.setSprinting(true);
+            DiveTravelController.apply(player, forward);
+            helper.assertTrue(!player.isSwimming(),
+                    "swim dash must respect cooldown and prevent continuous swimming");
+
+            player.remove(Entity.RemovalReason.DISCARDED);
+            helper.succeed();
+        });
+    }
+
     @GameTest(template = "empty", batch = "bfs_dive", timeoutTicks = 40)
     public static void equippingSuitClearsWaterLiftAndSpaceCannotSwimUpward(GameTestHelper helper) {
         prepareWater(helper);
@@ -382,6 +421,10 @@ public final class BfsDiveGameTests {
 
     @GameTest(template = "empty", batch = "bfs_dive_lifecycle", timeoutTicks = 7600)
     public static void continuousReserveIntervalUsesRealAirRefill(GameTestHelper helper) {
+        helper.getLevel().getGameRules()
+                .getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING)
+                .set(false, helper.getLevel().getServer());
+        helper.getLevel().setDayTime(1000L);
         prepareWater(helper);
         helper.runAfterDelay(10, () -> {
             ServerPlayer player = makeServerPlayer(helper, new BlockPos(3, 3, 3));

@@ -153,22 +153,26 @@ public class BensFintasticSharksAdvancements implements ForgeAdvancementProvider
                 .addCriterion("player_found_entity", PlayerFoundEntityTrigger.TriggerInstance.located(deepBluePredicate))
                 .save(saver, BensFintasticSharks.id("deep_blue_encounter").toString());
 
-        Advancement sharkCodex = Advancement.Builder.advancement().parent(root)
-                .display(ModItems.SHARK_CODEX,TextComponents.SHARK_CODEX, TextComponents.SHARK_CODEX_DESC, null, FrameType.TASK, true, true, false)
-                .addCriterion("shark_codex", InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.SHARK_CODEX))
-                .save(saver, BensFintasticSharks.id("shark_codex").toString());
+        Advancement sharksGaloreParent = root;
+        if (tfar.bensfintasticsharks.item.SharkCodexItem.ENABLED) {
+            Advancement sharkCodex = Advancement.Builder.advancement().parent(root)
+                    .display(ModItems.SHARK_CODEX,TextComponents.SHARK_CODEX, TextComponents.SHARK_CODEX_DESC, null, FrameType.TASK, true, true, false)
+                    .addCriterion("shark_codex", InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.SHARK_CODEX))
+                    .save(saver, BensFintasticSharks.id("shark_codex").toString());
+
+            Advancement levelSharkCodex = Advancement.Builder.advancement().parent(sharkCodex)
+                    .display(ModItems.CODEX_VOLUME,TextComponents.LEVEL_SHARK_CODEX, TextComponents.LEVEL_SHARK_CODEX_DESC, null, FrameType.TASK, true, true, false)
+                    .addCriterion("level_shark_codex", RecipeCraftedTrigger.TriggerInstance.craftedItem(BensFintasticSharks.id("codex_volume")))
+                    .save(saver, BensFintasticSharks.id("level_shark_codex").toString());
+            sharksGaloreParent = sharkCodex;
+        }
 
         Advancement lostManuscript = Advancement.Builder.advancement().parent(root)
                 .display(ModItems.LOST_MANUSCRIPT,TextComponents.LOST_MANUSCRIPT, TextComponents.LOST_MANUSCRIPT_DESC, null, FrameType.TASK, true, true, false)
                 .addCriterion("lost_manuscript", InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.LOST_MANUSCRIPT))
                 .save(saver, BensFintasticSharks.id("lost_manuscript").toString());
 
-        Advancement levelSharkCodex = Advancement.Builder.advancement().parent(sharkCodex)
-                .display(ModItems.CODEX_VOLUME,TextComponents.LEVEL_SHARK_CODEX, TextComponents.LEVEL_SHARK_CODEX_DESC, null, FrameType.TASK, true, true, false)
-                .addCriterion("level_shark_codex", RecipeCraftedTrigger.TriggerInstance.craftedItem(BensFintasticSharks.id("codex_volume")))
-                .save(saver, BensFintasticSharks.id("level_shark_codex").toString());
-
-        Advancement sharksGalore = addMobsToDiscover(Advancement.Builder.advancement().parent(sharkCodex)
+        Advancement sharksGalore = addMobsToDiscover(Advancement.Builder.advancement().parent(sharksGaloreParent)
                 .display(ModItems.SHARKS_GALORE,TextComponents.SHARKS_GALORE, TextComponents.SHARKS_GALORE_DESC, null, FrameType.CHALLENGE, true, true, false))
                 .save(saver, BensFintasticSharks.id("sharks_galore").toString());
 

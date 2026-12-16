@@ -9,6 +9,7 @@
         "LivingEntityJumpingAccessor"
     ],
     "client": [
+        "CreativeModeInventoryScreenAccessor"
     ],
     "server": [
     ],

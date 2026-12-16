@@ -14,7 +14,11 @@ public class OrcaEntityForge extends OrcaEntity implements GeoEntity {
 
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle");
     private static final RawAnimation SWIM = RawAnimation.begin().thenLoop("swim");
-    private static final RawAnimation BREACH = RawAnimation.begin().then("breach", Animation.LoopType.PLAY_ONCE);
+    private static final RawAnimation SWIM_FAST = RawAnimation.begin().thenLoop("swim_fast");
+    private static final RawAnimation BEACHED = RawAnimation.begin().thenLoop("beached3");
+    private static final RawAnimation BREACH = RawAnimation.begin().then("breach_new", Animation.LoopType.PLAY_ONCE);
+    private static final RawAnimation BITE = RawAnimation.begin().then("bite_right", Animation.LoopType.PLAY_ONCE);
+    private static final RawAnimation THRASH = RawAnimation.begin().thenLoop("thrash");
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private boolean breachQueued;
@@ -41,11 +45,20 @@ public class OrcaEntityForge extends OrcaEntity implements GeoEntity {
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, "controller", 5, event -> {
-            if (!this.isInWaterOrBubble()) {
+            if (!this.isInWaterOrBubble() && (this.onGround() || !this.isBreaching())) {
+                return event.setAndContinue(BEACHED);
+            }
+            if (visuallyStillTicks >= 20) {
                 return event.setAndContinue(IDLE);
             }
-            return event.setAndContinue(visuallyStillTicks >= 20 ? IDLE : SWIM);
-        }).triggerableAnim("breach", BREACH));
+            if (getDeltaMovement().lengthSqr() > 0.04) {
+                return event.setAndContinue(SWIM_FAST);
+            }
+            return event.setAndContinue(SWIM);
+        })
+                .triggerableAnim("breach", BREACH)
+                .triggerableAnim("bite", BITE)
+                .triggerableAnim("thrash", THRASH));
     }
 
     @Override
