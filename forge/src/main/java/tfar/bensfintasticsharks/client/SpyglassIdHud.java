@@ -38,10 +38,6 @@ public final class SpyglassIdHud {
     public static final int CARD_WIDTH = 182;
     public static final int CARD_HEIGHT = 56;
     public static final double MAX_RANGE = 96.0D;
-    public static final int LINGER_TICKS = 35;
-
-    private int lastTargetEntityId = -1;
-    private long lastScopedTick = Long.MIN_VALUE;
 
     public static LivingEntity findTargetedBfsEntity(Minecraft minecraft, float partialTick) {
         Player player = minecraft.player;
@@ -134,34 +130,9 @@ public final class SpyglassIdHud {
         if (event.getOverlay() != VanillaGuiOverlay.HOTBAR.type()) return;
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null || minecraft.player == null || minecraft.options.hideGui) return;
-        if (!BfsClientGoreConfig.spyglassHudEnabled()) return;
+        if (!BfsClientGoreConfig.spyglassHudEnabled() || !minecraft.player.isScoping()) return;
 
-        long now = minecraft.level.getGameTime();
-        LivingEntity target = null;
-        float alpha = 1.0F;
-        if (minecraft.player.isScoping()) {
-            target = findTargetedBfsEntity(minecraft, event.getPartialTick());
-            if (target != null) {
-                lastTargetEntityId = target.getId();
-                lastScopedTick = now;
-            }
-        }
-        if (target == null && lastTargetEntityId >= 0) {
-            long age = now - lastScopedTick;
-            if (age >= 0 && age <= LINGER_TICKS) {
-                Entity cached = minecraft.level.getEntity(lastTargetEntityId);
-                if (cached instanceof LivingEntity living && living.isAlive()) {
-                    target = living;
-                    if (age > 20) {
-                        alpha = Math.max(0.15F, 1.0F - (age - 20) / (float) (LINGER_TICKS - 20));
-                    }
-                }
-            }
-            if (target == null) {
-                lastTargetEntityId = -1;
-                return;
-            }
-        }
+        LivingEntity target = findTargetedBfsEntity(minecraft, event.getPartialTick());
         if (target == null) return;
 
         int screenW = event.getWindow().getGuiScaledWidth();
@@ -171,12 +142,9 @@ public final class SpyglassIdHud {
         Font font = minecraft.font;
 
         RenderSystem.enableBlend();
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, alpha);
         graphics.blit(CARD_TEXTURE, x, y, 0, 0, CARD_WIDTH, CARD_HEIGHT, CARD_WIDTH, CARD_HEIGHT);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.disableBlend();
 
-        int aMask = (Math.max(40, Math.round(alpha * 255.0F)) << 24);
         int leftX = x + 10;
         int rightX = x + CARD_WIDTH - 10;
 
@@ -185,19 +153,19 @@ public final class SpyglassIdHud {
         Component distText = Component.literal(meters + "m");
         int distW = font.width(distText);
         String nameStr = font.plainSubstrByWidth(target.getDisplayName().getString(), CARD_WIDTH - 24 - distW);
-        graphics.drawString(font, Component.literal(nameStr).withStyle(ChatFormatting.BOLD), leftX, y + 9, aMask | 0xEAF7FF, true);
-        graphics.drawString(font, distText, rightX - distW, y + 9, aMask | 0x8CC8E0, true);
+        graphics.drawString(font, Component.literal(nameStr).withStyle(ChatFormatting.BOLD), leftX, y + 9, 0xFFEAF7FF, true);
+        graphics.drawString(font, distText, rightX - distW, y + 9, 0xFF8CC8E0, true);
 
         // Row 2: Scientific Name (italic)
         Component scientific = buildScientificComponent(target);
         if (!scientific.getString().isEmpty()) {
             String sciTrim = font.plainSubstrByWidth(scientific.getString(), CARD_WIDTH - 20);
-            graphics.drawString(font, Component.literal(sciTrim).withStyle(ChatFormatting.ITALIC), leftX, y + 19, aMask | 0x9EB5C7, true);
+            graphics.drawString(font, Component.literal(sciTrim).withStyle(ChatFormatting.ITALIC), leftX, y + 19, 0xFF9EB5C7, true);
         }
 
         // Row 3: Variant / Skin Rarity
         Component variant = buildVariantComponent(target);
-        graphics.drawString(font, variant, leftX, y + 33, aMask | 0xFFFFFF, true);
+        graphics.drawString(font, variant, leftX, y + 33, 0xFFFFFFFF, true);
 
         // Row 4: Scale + Behavior State
         float scale = target instanceof BfsAquaticEntity<?> aquatic ? aquatic.getBfsScale()
@@ -206,10 +174,10 @@ public final class SpyglassIdHud {
                 : 1.0F;
         Component scaleText = Component.translatable("hud.bensfintasticsharks.spyglass.scale",
                 String.format("%.2fx", scale));
-        graphics.drawString(font, scaleText, leftX, y + 43, aMask | 0xB8CAD8, true);
+        graphics.drawString(font, scaleText, leftX, y + 43, 0xFFB8CAD8, true);
 
         Component status = buildStatusComponent(target);
         int statusW = font.width(status);
-        graphics.drawString(font, status, rightX - statusW, y + 43, aMask | 0xFFFFFF, true);
+        graphics.drawString(font, status, rightX - statusW, y + 43, 0xFFFFFFFF, true);
     }
 }
