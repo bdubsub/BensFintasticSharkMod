@@ -38,6 +38,8 @@ public final class ModBlocks {
     public static final Block ALGAE_BLOCK = new SmallAlgaeBlock();
     public static final LargeAlgaeBlock LARGE_GREEN_ALGAE = new LargeAlgaeBlock();
     public static final LargeAlgaeBlock LARGE_RED_ALGAE = new LargeAlgaeBlock();
+    public static final tfar.bensfintasticsharks.block.ShedSharkToothBlock SHED_SHARK_TOOTH =
+            new tfar.bensfintasticsharks.block.ShedSharkToothBlock();
 
     private ModBlocks() {
     }

@@ -35,6 +35,7 @@ public class ModClientForge {
         // runtime Forge bus; init() is only reached on the client dist.
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new GrabClientHandler());
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new DiveOxygenHud());
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new SpyglassIdHud());
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new DiveArmorSkinLayerHandler());
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new DiveHelmetClarityHandler());
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new BfsCreativeTooltipHandler());
@@ -78,6 +79,7 @@ public class ModClientForge {
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.ALGAE_BLOCK, RenderType.cutout());
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.LARGE_GREEN_ALGAE, RenderType.cutout());
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.LARGE_RED_ALGAE, RenderType.cutout());
+            ItemBlockRenderTypes.setRenderLayer(ModBlocks.SHED_SHARK_TOOTH, RenderType.cutout());
         });
         // Wire the Shark Codex book-reader opener. The common SharkCodexItem keeps a
         // no-op Consumer by default so the dedicated server can load that class

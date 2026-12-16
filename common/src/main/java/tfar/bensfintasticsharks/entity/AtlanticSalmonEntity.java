@@ -98,6 +98,17 @@ public class AtlanticSalmonEntity extends Salmon {
     }
 
     @Override
+    public @NotNull net.minecraft.world.item.ItemStack getBucketItemStack() {
+        return new net.minecraft.world.item.ItemStack(tfar.bensfintasticsharks.init.ModItems.ATLANTIC_SALMON_BUCKET);
+    }
+
+    @Override
+    public void saveToBucketTag(@NotNull net.minecraft.world.item.ItemStack stack) {
+        super.saveToBucketTag(stack);
+        tfar.bensfintasticsharks.item.BfsMobBucketItem.saveEntityToBucket(this, stack);
+    }
+
+    @Override
     public void travel(Vec3 movementInput) {
         if (MovementIntentOverrides.active(this) || (isEffectiveAi() && isInWater())) {
             BfsFishMoveControl.travel(this, movementInput);

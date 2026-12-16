@@ -86,7 +86,32 @@ class DiveRc4ContractTest {
         assertEquals(DiveOxygenHud.BAR_HEIGHT * 2, DiveOxygenHud.fillRowV(0.25f));
         assertEquals(DiveOxygenHud.BAR_HEIGHT * 3, DiveOxygenHud.fillRowV(0.10f));
         assertEquals("5:00", DiveOxygenHud.formatRemainingTime(6000));
+        assertEquals("10:00", DiveOxygenHud.formatRemainingTime(6000, 10));
         assertEquals("0:00", DiveOxygenHud.formatRemainingTime(0));
+
+        // 1, 2, and 3 dash-cell layouts must fit strictly inside the 182px hotbar footprint!
+        assertEquals(DiveOxygenHud.BAR_WIDTH,
+                DiveOxygenHud.COMPACT_BAR_WIDTH + DiveOxygenHud.DASH_GAP + DiveOxygenHud.DASH_WIDTH);
+        assertEquals(DiveOxygenHud.BAR_WIDTH,
+                DiveOxygenHud.COMPACT_BAR_2_WIDTH + DiveOxygenHud.DASH_GAP
+                        + 2 * DiveOxygenHud.DASH_CELL_2_WIDTH + DiveOxygenHud.DASH_CELL_GAP);
+        assertEquals(DiveOxygenHud.BAR_WIDTH,
+                DiveOxygenHud.COMPACT_BAR_3_WIDTH + DiveOxygenHud.DASH_GAP
+                        + 3 * DiveOxygenHud.DASH_CELL_3_WIDTH + 2 * DiveOxygenHud.DASH_CELL_GAP);
+
+        // Low-O2 visual pulse activates strictly below 15%
+        assertEquals(1.0F, DiveOxygenHud.lowOxygenPulseAlpha(0.20F, 5.0F));
+        float lowPulse = DiveOxygenHud.lowOxygenPulseAlpha(0.10F, 10.0F);
+        assertTrue(lowPulse >= 0.55F && lowPulse <= 1.0F);
+
+        // Client HUD position helpers
+        assertEquals(8, DiveOxygenHud.hudX(400, tfar.bensfintasticsharks.gore.BfsClientGoreConfig.DiveHudPosition.TOP_LEFT));
+        assertEquals(400 - 182 - 8, DiveOxygenHud.hudX(400, tfar.bensfintasticsharks.gore.BfsClientGoreConfig.DiveHudPosition.TOP_RIGHT));
+        assertEquals((400 - 182) / 2, DiveOxygenHud.hudX(400, tfar.bensfintasticsharks.gore.BfsClientGoreConfig.DiveHudPosition.ABOVE_HOTBAR));
+
+        // Respiration scales fog clarity further
+        assertTrue(tfar.bensfintasticsharks.client.DiveHelmetClarityHandler.adjustedFarPlane(40.0F, 3)
+                > tfar.bensfintasticsharks.client.DiveHelmetClarityHandler.adjustedFarPlane(40.0F, 0));
 
         assertFalse(DiveOxygenHud.shouldSuppressVanillaAir(null, 100));
         assertFalse(DiveOxygenHud.shouldSuppressVanillaAir(null, 0));

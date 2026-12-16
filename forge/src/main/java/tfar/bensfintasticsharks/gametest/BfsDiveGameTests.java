@@ -372,9 +372,13 @@ public final class BfsDiveGameTests {
 
             player.removeEffect(MobEffects.WATER_BREATHING);
             player.getItemBySlot(EquipmentSlot.HEAD).enchant(Enchantments.RESPIRATION, 3);
-            DiveOxygenManager.tick(player);
-            helper.assertTrue(DiveOxygenManager.readReserve(player) == 119,
-                    "respiration must not extend the custom reserve");
+            setReserve(player, 120);
+            for (int t = 0; t < 20; t++) {
+                DiveOxygenManager.tick(player);
+            }
+            helper.assertTrue(DiveOxygenManager.readReserve(player) == 110,
+                    "respiration III rebreather must halve dive suit O2 drain (10 ticks over 20 ticks), got "
+                            + DiveOxygenManager.readReserve(player));
 
             // Move clear of the explicitly prepared water pool. A high-altitude
             // teleport can leave the test player's cached eye-fluid state stale.
@@ -384,10 +388,17 @@ public final class BfsDiveGameTests {
                     "the refill check must run with the player's eyes in real air");
             setReserve(player, 120);
             DiveOxygenManager.tick(player);
-            helper.assertTrue(DiveOxygenManager.readReserve(player) == 140,
-                    "real air must refill the reserve by twenty ticks, reserve="
+            helper.assertTrue(DiveOxygenManager.readReserve(player) == 134,
+                    "respiration closed-circuit scrubber must refill 30% slower in real air (14 ticks/tick), reserve="
                             + DiveOxygenManager.readReserve(player)
                             + ", submerged=" + DiveSuitEligibility.evaluate(player).submergedEyes());
+            // Strip Respiration to verify unenchanted full-speed 20 ticks/tick surface refill too
+            player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.DIVE_HELMET));
+            setReserve(player, 120);
+            DiveOxygenManager.tick(player);
+            helper.assertTrue(DiveOxygenManager.readReserve(player) == 140,
+                    "unenchanted real air must refill the reserve by twenty ticks, reserve="
+                            + DiveOxygenManager.readReserve(player));
 
             player.setPos(helper.absolutePos(new BlockPos(3, 3, 3)).getCenter());
             player.tick();
@@ -420,8 +431,200 @@ public final class BfsDiveGameTests {
             DiveOxygenManager.tick(player);
             helper.assertTrue(DiveSuitEligibility.evaluate(player).submergedEyes()
                             && DiveOxygenManager.readReserve(player) == 119,
-                    "a bubble column must remain a submerged oxygen state");
+                    "a bubble column above the eyes must still drain when the player is not inside it");
             player.remove(Entity.RemovalReason.DISCARDED);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "bfs_dive", timeoutTicks = 60)
+    public static void depthStriderGrantsThreeDashCellsAndVentsOxygen(GameTestHelper helper) {
+        prepareWater(helper);
+        Player player = makePlayer(helper, new BlockPos(3, 5, 3));
+        equipFullSuit(player);
+        player.getItemBySlot(EquipmentSlot.FEET).enchant(Enchantments.DEPTH_STRIDER, 3);
+        helper.runAfterDelay(5, () -> {
+            helper.assertTrue(DiveTravelController.maxDashCharges(player) == 3,
+                    "Depth Strider III must cap dash cells at 3, got " + DiveTravelController.maxDashCharges(player));
+            helper.assertTrue(DiveTravelController.availableDashCharges(player) == 3,
+                    "Fresh player must start with 3/3 dash cells ready");
+            player.setPos(helper.absolutePos(new BlockPos(3, 6, 3)).getCenter());
+            player.setYRot(0.0F);
+            player.setXRot(0.0F);
+            player.setOnGround(false);
+            player.setDeltaMovement(Vec3.ZERO);
+            player.setSprinting(true);
+            player.tick();
+            setReserve(player, 1000);
+
+            Vec3 forward = new Vec3(0.0D, 0.0D, 1.0D);
+            DiveTravelController.apply(player, forward);
+            helper.assertTrue(DiveTravelController.isSwimDashing(player),
+                    "first dash cell must fire underwater");
+            helper.assertTrue(DiveTravelController.availableDashCharges(player) == 2,
+                    "starting first dash must consume 1 of 3 cells");
+            helper.assertTrue(DiveOxygenManager.readReserve(player) == 1000 - DiveTravelController.DASH_OXYGEN_COST_TICKS,
+                    "each swim-dash must trade 100 ticks of O2 for burst speed, got " + DiveOxygenManager.readReserve(player));
+
+            for (int t = 1; t < DiveTravelController.DASH_DURATION_TICKS; t++) {
+                player.setPos(helper.absolutePos(new BlockPos(3, 6, 3)).getCenter());
+                DiveTravelController.apply(player, forward);
+            }
+            for (int t = 0; t < DiveTravelController.DASH_CHAIN_GAP_TICKS; t++) {
+                player.setPos(helper.absolutePos(new BlockPos(3, 6, 3)).getCenter());
+                DiveTravelController.apply(player, Vec3.ZERO);
+            }
+            player.setSprinting(true);
+            DiveTravelController.apply(player, forward);
+            helper.assertTrue(DiveTravelController.isSwimDashing(player)
+                            && DiveTravelController.availableDashCharges(player) == 1,
+                    "second chained dash must fire immediately after chain gap");
+            helper.assertTrue(DiveOxygenManager.readReserve(player) == 1000 - 2 * DiveTravelController.DASH_OXYGEN_COST_TICKS,
+                    "second dash must spend another 100 O2 ticks");
+
+            player.remove(Entity.RemovalReason.DISCARDED);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "bfs_dive", timeoutTicks = 60)
+    public static void diveEnchantTwistsAquaAffinitySwiftSneakFeatherFallingSoulSpeed(GameTestHelper helper) {
+        prepareWater(helper);
+        helper.setBlock(new BlockPos(3, 0, 3), Blocks.SOUL_SAND.defaultBlockState());
+        for (int y = 1; y <= 6; y++) {
+            helper.setBlock(new BlockPos(3, y, 3), Blocks.BUBBLE_COLUMN.defaultBlockState());
+        }
+        Player player = makePlayer(helper, new BlockPos(3, 2, 3));
+        equipFullSuit(player);
+        BlockPos stonePos = helper.absolutePos(new BlockPos(3, 2, 3));
+        helper.runAfterDelay(5, () -> {
+            // 1. Floating underwater zero-penalty + Aqua Affinity +30% bonus (zero O2 cost!)
+            player.setPos(helper.absolutePos(new BlockPos(5, 3, 5)).getCenter());
+            player.tick();
+            player.setOnGround(false);
+            float baseFloatingWater = player.getDigSpeed(Blocks.STONE.defaultBlockState(), stonePos);
+            player.setPos(helper.absolutePos(new BlockPos(5, 20, 5)).getCenter());
+            player.setOnGround(true);
+            float dryGrounded = player.getDigSpeed(Blocks.STONE.defaultBlockState(), stonePos);
+            helper.assertTrue(Math.abs(baseFloatingWater - dryGrounded) <= 0.001F,
+                    "full dive suit floating underwater must have zero mining penalty: water=" + baseFloatingWater + " dry=" + dryGrounded);
+
+            player.getItemBySlot(EquipmentSlot.HEAD).enchant(Enchantments.AQUA_AFFINITY, 1);
+            player.setPos(helper.absolutePos(new BlockPos(5, 3, 5)).getCenter());
+            player.tick();
+            player.setOnGround(false);
+            float aquaSpeed = player.getDigSpeed(Blocks.STONE.defaultBlockState(), stonePos);
+            helper.assertTrue(Math.abs(aquaSpeed - dryGrounded * 1.30F) <= 0.01F,
+                    "Dive Suit + Aqua Affinity must grant +30% underwater mining speed: got " + aquaSpeed + " expected " + (dryGrounded * 1.30F));
+            helper.assertTrue(DiveSuitEligibility.hasSilentUnderwaterWork(player),
+                    "Dive Suit + Aqua Affinity must enable silent underwater base building");
+
+            // 2. Swift Sneak stealth stalking & Feather Falling buoyancy math
+            player.getItemBySlot(EquipmentSlot.LEGS).enchant(Enchantments.SWIFT_SNEAK, 3);
+            player.setShiftKeyDown(true);
+            player.setPose(net.minecraft.world.entity.Pose.CROUCHING);
+            helper.assertTrue(DiveSuitEligibility.isStealthStalking(player),
+                    "crouching full suit with Swift Sneak must activate stealth stalking");
+            player.setShiftKeyDown(false);
+            player.setPose(net.minecraft.world.entity.Pose.STANDING);
+
+            player.getItemBySlot(EquipmentSlot.FEET).enchant(Enchantments.FALL_PROTECTION, 4);
+            helper.assertTrue(DiveTravelController.effectiveGravity(player) < DiveTravelController.GRAVITY
+                            && DiveTravelController.effectiveJumpImpulse(player) > DiveTravelController.JUMP_IMPULSE,
+                    "Feather Falling must soften sink gravity and boost seafloor jump arc");
+
+            // 3. Soul Speed bubble column Vent Overcharge (2x refill + instant dash + 5s vent surge)
+            player.getItemBySlot(EquipmentSlot.FEET).enchant(Enchantments.SOUL_SPEED, 1);
+            player.setPos(helper.absolutePos(new BlockPos(3, 2, 3)).getCenter());
+            player.tick();
+            setReserve(player, 2000);
+            DiveOxygenManager.tick(player);
+            helper.assertTrue(DiveOxygenManager.readReserve(player) == 2000 + DiveOxygenManager.BUBBLE_COLUMN_REFILL_TICKS * 2,
+                    "Soul Speed in bubble column must refill O2 2x faster, got " + DiveOxygenManager.readReserve(player));
+            helper.assertTrue(DiveTravelController.hasVentSurge(player),
+                    "Soul Speed in bubble column must grant 5s vent speed surge");
+
+            player.remove(Entity.RemovalReason.DISCARDED);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "bfs_dive", timeoutTicks = 60)
+    public static void bucketMarineLifePreservesVariantAndScale(GameTestHelper helper) {
+        prepareWater(helper);
+        var lobster = tfar.bensfintasticsharks.init.ModEntityTypes.AMERICAN_LOBSTER.create(helper.getLevel());
+        helper.assertTrue(lobster != null, "American Lobster must spawn");
+        lobster.setPos(helper.absolutePos(new BlockPos(3, 3, 3)).getCenter());
+        lobster.setBfsVariantId(4); // Rare Red variant
+        lobster.setBfsScale(1.18F);
+        lobster.setCustomName(net.minecraft.network.chat.Component.literal("Pinchy"));
+        helper.getLevel().addFreshEntity(lobster);
+
+        ItemStack bucket = new ItemStack(ModItems.AMERICAN_LOBSTER_BUCKET);
+        tfar.bensfintasticsharks.item.BfsMobBucketItem.saveEntityToBucket(lobster, bucket);
+        lobster.discard();
+
+        BlockPos releasePos = helper.absolutePos(new BlockPos(5, 3, 5));
+        ((tfar.bensfintasticsharks.item.BfsMobBucketItem) ModItems.AMERICAN_LOBSTER_BUCKET)
+                .checkExtraContent(null, helper.getLevel(), bucket, releasePos);
+
+        var released = helper.getLevel().getEntitiesOfClass(
+                tfar.bensfintasticsharks.entity.AmericanLobsterEntity.class,
+                new net.minecraft.world.phys.AABB(releasePos).inflate(2.0D));
+        helper.assertTrue(released.size() == 1, "Releasing bucket must spawn exactly 1 lobster");
+        var out = released.get(0);
+        helper.assertTrue(out.getBfsVariantId() == 4, "Released lobster must keep Red variant (4), got " + out.getBfsVariantId());
+        helper.assertTrue(Math.abs(out.getBfsScale() - 1.18F) < 0.01F, "Released lobster must keep scale 1.18");
+        helper.assertTrue(out.hasCustomName() && "Pinchy".equals(out.getCustomName().getString()),
+                "Released lobster must preserve custom name");
+        helper.assertTrue(out.isPersistenceRequired(), "Bucketed lobster must be persistent");
+        out.discard();
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "bfs_dive", timeoutTicks = 60)
+    public static void chumCalmsSharkAndShedToothEmbedsOnSeabed(GameTestHelper helper) {
+        prepareWater(helper);
+        helper.setBlock(new BlockPos(3, 0, 3), Blocks.GRAVEL.defaultBlockState());
+        var shark = tfar.bensfintasticsharks.init.ModEntityTypes.GREAT_WHITE_SHARK.create(helper.getLevel());
+        helper.assertTrue(shark != null, "Great White must spawn");
+        BlockPos sharkPos = helper.absolutePos(new BlockPos(3, 3, 3));
+        shark.setPos(sharkPos.getCenter());
+        helper.getLevel().addFreshEntity(shark);
+
+        // 1. Shed shark tooth embeds cleanly into seabed gravel as zero-TPS waterlogged block
+        BlockPos placed = tfar.bensfintasticsharks.block.ShedSharkToothBlock.tryPlaceOnSeabed(
+                helper.getLevel(), sharkPos,
+                tfar.bensfintasticsharks.block.ShedSharkToothBlock.ToothSpecies.GREAT_WHITE,
+                helper.getLevel().getRandom());
+        helper.assertTrue(placed != null, "Shed shark tooth must find gravel seabed below shark");
+        var toothState = helper.getLevel().getBlockState(placed);
+        helper.assertTrue(toothState.is(tfar.bensfintasticsharks.init.ModBlocks.SHED_SHARK_TOOTH)
+                        && toothState.getValue(tfar.bensfintasticsharks.block.ShedSharkToothBlock.WATERLOGGED)
+                        && toothState.getValue(tfar.bensfintasticsharks.block.ShedSharkToothBlock.SPECIES)
+                        == tfar.bensfintasticsharks.block.ShedSharkToothBlock.ToothSpecies.GREAT_WHITE,
+                "Embedded tooth must be waterlogged SHED_SHARK_TOOTH with GREAT_WHITE species");
+
+        // Right-click collects the exact Great White Tooth and restores water!
+        Player collector = makePlayer(helper, new BlockPos(3, 2, 4));
+        toothState.use(helper.getLevel(), collector, net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(placed.getCenter(), net.minecraft.core.Direction.UP, placed, false));
+        helper.assertTrue(helper.getLevel().getBlockState(placed).is(Blocks.WATER),
+                "Collecting shed tooth must restore water block");
+        helper.assertTrue(collector.getInventory().countItem(ModItems.GREAT_WHITE_SHARK_TOOTH) >= 1,
+                "Collecting shed tooth must give Great White Shark Tooth");
+
+        // 2. Chum scent feeds nearby shark and calms it for 45 seconds
+        tfar.bensfintasticsharks.entity.ChumScentRegistry.addScent(
+                helper.getLevel(), shark.position(), null,
+                tfar.bensfintasticsharks.entity.ChumScentRegistry.DEFAULT_DURATION_TICKS);
+        helper.runAfterDelay(15, () -> {
+            helper.assertTrue(shark.isChumSatiated() && shark.getChumSatiatedTicks() > 800,
+                    "Shark near chum scent must feed and enter 45s satiated calm state");
+            helper.assertTrue(!shark.canHuntTarget(collector),
+                    "Chum-satiated shark must ignore nearby divers");
+            shark.discard();
+            collector.remove(Entity.RemovalReason.DISCARDED);
             helper.succeed();
         });
     }

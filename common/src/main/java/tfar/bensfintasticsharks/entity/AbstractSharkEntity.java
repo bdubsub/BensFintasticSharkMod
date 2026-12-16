@@ -34,6 +34,8 @@ public abstract class AbstractSharkEntity<T extends AbstractSharkEntity<T>> exte
 
     private static final EntityDataAccessor<Integer> STATE =
             SynchedEntityData.defineId(AbstractSharkEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> CHUM_SATIATED =
+            SynchedEntityData.defineId(AbstractSharkEntity.class, EntityDataSerializers.BOOLEAN);
 
     private final SharkParams params;
     private int stateTimer; // ticks remaining in the current non-idle state
@@ -68,6 +70,12 @@ public abstract class AbstractSharkEntity<T extends AbstractSharkEntity<T>> exte
     private int fleeTicks;
     @Nullable
     private LivingEntity fleeFrom;
+    /** Remaining ticks of chum-fed calm/satiated state (45s on chum bite). */
+    private int chumSatiatedTicks;
+    /** Cooldown (60s) between natural shed shark tooth seabed placements. */
+    private int toothShedCooldown;
+    public static final int TOOTH_SHED_COOLDOWN_TICKS = 1200;
+    public static final float TOOTH_SHED_CHANCE = 0.20F;
     /** How many ticks after the swing the actual damage frame lands. Override per-species if needed. */
     protected int biteImpactDelayTicks() { return 5; }
 
@@ -137,6 +145,25 @@ public abstract class AbstractSharkEntity<T extends AbstractSharkEntity<T>> exte
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(STATE, 0);
+        this.entityData.define(CHUM_SATIATED, false);
+    }
+
+    public boolean isChumSatiated() {
+        return this.entityData.get(CHUM_SATIATED);
+    }
+
+    public int getChumSatiatedTicks() {
+        return chumSatiatedTicks;
+    }
+
+    /** Calms this shark for {@code ticks} (default 45s / 900t): clears non-retaliation aggro and ignores divers unless provoked. */
+    public void applyChumSatiation(int ticks) {
+        if (ticks <= 0) return;
+        this.chumSatiatedTicks = Math.max(this.chumSatiatedTicks, ticks);
+        this.entityData.set(CHUM_SATIATED, true);
+        this.setTarget(null);
+        BrainUtils.clearMemory(getBrain(), MemoryModuleType.WALK_TARGET);
+        setSharkState(SharkState.IDLE);
     }
 
     public SharkState getSharkState() {
@@ -219,8 +246,13 @@ public abstract class AbstractSharkEntity<T extends AbstractSharkEntity<T>> exte
         if (!target.isAlive() || target.isDeadOrDying()) return false;
         if (!this.hasLineOfSight(target)) return false;
         if (target.getVehicle() == this) return false;
+        if (chumSatiatedTicks > 0) return false;
         if (target instanceof Player player) {
             if (player.isCreative() || player.isSpectator()) return false;
+            if (tfar.bensfintasticsharks.dive.DiveSuitEligibility.isStealthStalking(player)
+                    && this.distanceTo(player) > effectiveDetectionRadius() * 0.5F) {
+                return false;
+            }
             // Only schooling blacktips opportunistically join another shark's attack on a
             // wounded swimmer. Other species still attack players that disturb or hurt them,
             // but do not pile into a cross-species feeding frenzy just because blood exists.
@@ -266,6 +298,13 @@ public abstract class AbstractSharkEntity<T extends AbstractSharkEntity<T>> exte
         super.customServerAiStep();
         if (biteCooldown > 0) biteCooldown--;
         if (huntCooldown > 0) huntCooldown--;
+        if (toothShedCooldown > 0) toothShedCooldown--;
+        if (chumSatiatedTicks > 0) {
+            chumSatiatedTicks--;
+            if (chumSatiatedTicks == 0) {
+                this.entityData.set(CHUM_SATIATED, false);
+            }
+        }
         if (FollowMovementOwners.suppressOrdinary(this)) return;
         // Land the scheduled bite at the visual peak of the animation.
         if (pendingBiteTicks > 0) {
@@ -287,6 +326,7 @@ public abstract class AbstractSharkEntity<T extends AbstractSharkEntity<T>> exte
                     if (this.distanceToSqr(victim) <= (reach + 1.0D) * (reach + 1.0D)) {
                         this.doHurtTarget(victim);
                         onBiteLanded(victim);
+                        tryShedToothOnSeabed();
                     }
                 }
             }
@@ -414,6 +454,35 @@ public abstract class AbstractSharkEntity<T extends AbstractSharkEntity<T>> exte
                     BrainUtils.setMemory(getBrain(), MemoryModuleType.WALK_TARGET, new WalkTarget(away, 1.5f, 1));
                 }
                 return;
+            }
+        }
+
+        // Chum / bait feeding: sharks within 24 blocks swim to active bait clouds, eat, and enter 45s calm state.
+        if (this.getTarget() == null && this.isInWater() && chumSatiatedTicks <= 0
+                && (tickCount % 10) == (this.getId() & 0x7) % 10
+                && level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+            ChumScentRegistry.ChumScent scent = ChumScentRegistry.findNearestScent(
+                    serverLevel, position(), ChumScentRegistry.SHARK_ATTRACT_RANGE);
+            if (scent != null) {
+                double distSqr = position().distanceToSqr(scent.pos());
+                double feedReach = (this.getBbWidth() * 0.65F) + 2.2D;
+                if (distSqr <= feedReach * feedReach) {
+                    ChumScentRegistry.consumeScent(serverLevel, scent);
+                    swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+                    onBiteAttack(this);
+                    serverLevel.playSound(null, blockPosition(), net.minecraft.sounds.SoundEvents.GENERIC_EAT,
+                            net.minecraft.sounds.SoundSource.NEUTRAL, 0.9F, 0.85F);
+                    serverLevel.sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER,
+                            getX(), getY() + getBbHeight() * 0.6D, getZ(), 6, 0.5D, 0.3D, 0.5D, 0.02D);
+                    applyChumSatiation(ChumScentRegistry.SHARK_CALM_DURATION_TICKS);
+                } else {
+                    BrainUtils.setMemory(getBrain(), MemoryModuleType.WALK_TARGET,
+                            new WalkTarget(scent.pos(), Math.max(1.1F, params.aggroSpeedMult()), 1));
+                    if (getSharkState() == SharkState.IDLE) {
+                        setSharkState(SharkState.CURIOUS);
+                        stateTimer = Math.max(stateTimer, 200);
+                    }
+                }
             }
         }
 
@@ -574,6 +643,12 @@ public abstract class AbstractSharkEntity<T extends AbstractSharkEntity<T>> exte
             return wasHurt;
         }
 
+        // Direct provocation cancels chum calm-down so self-defense still works.
+        if (chumSatiatedTicks > 0) {
+            chumSatiatedTicks = 0;
+            this.entityData.set(CHUM_SATIATED, false);
+        }
+
         this.setTarget(attacker);
         setSharkState(SharkState.HOSTILE);
         stateTimer = effectiveDisengageTimeoutTicks();
@@ -712,6 +787,7 @@ public abstract class AbstractSharkEntity<T extends AbstractSharkEntity<T>> exte
      */
     public void reactToDisturbance(BlockPos source, DisturbanceType type, @Nullable LivingEntity sourceEntity) {
         if (!this.isAlive() || !this.isInWater()) return;
+        if (chumSatiatedTicks > 0) return;
         SharkState before = getSharkState();
         switch (type) {
             case LIGHT -> {
@@ -1022,6 +1098,23 @@ public abstract class AbstractSharkEntity<T extends AbstractSharkEntity<T>> exte
                 new WalkTarget(Vec3.atCenterOf(pos), params.aggroSpeedMult(), 2));
     }
 
+    /** Attempts to embed a naturally shed tooth into the seabed below this shark on bite impact (20% chance, 60s cooldown). */
+    public boolean tryShedToothOnSeabed() {
+        if (toothShedCooldown > 0 || !(level() instanceof net.minecraft.server.level.ServerLevel serverLevel)) {
+            return false;
+        }
+        var species = tfar.bensfintasticsharks.block.ShedSharkToothBlock.ToothSpecies.forEntityType(this.getType());
+        if (species == null) return false;
+        if (getRandom().nextFloat() >= TOOTH_SHED_CHANCE) return false;
+        BlockPos placed = tfar.bensfintasticsharks.block.ShedSharkToothBlock.tryPlaceOnSeabed(
+                serverLevel, blockPosition(), species, getRandom());
+        if (placed != null) {
+            toothShedCooldown = TOOTH_SHED_COOLDOWN_TICKS;
+            return true;
+        }
+        return false;
+    }
+
     /** Ticks remaining until this shark will hunt again. 0 means ready to hunt. */
     public int getHuntCooldown() { return huntCooldown; }
     /** True when the shark is satiated and won't actively hunt new prey. */
@@ -1033,6 +1126,9 @@ public abstract class AbstractSharkEntity<T extends AbstractSharkEntity<T>> exte
     public void addAdditionalSaveData(@NotNull net.minecraft.nbt.CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putInt("HuntCooldown", huntCooldown);
+        if (chumSatiatedTicks > 0) {
+            tag.putInt("BfsChumSatiatedTicks", chumSatiatedTicks);
+        }
     }
 
     @Override
@@ -1040,6 +1136,10 @@ public abstract class AbstractSharkEntity<T extends AbstractSharkEntity<T>> exte
         super.readAdditionalSaveData(tag);
         if (tag.contains("HuntCooldown")) {
             huntCooldown = tag.getInt("HuntCooldown");
+        }
+        if (tag.contains("BfsChumSatiatedTicks")) {
+            chumSatiatedTicks = Math.max(0, tag.getInt("BfsChumSatiatedTicks"));
+            this.entityData.set(CHUM_SATIATED, chumSatiatedTicks > 0);
         }
     }
 

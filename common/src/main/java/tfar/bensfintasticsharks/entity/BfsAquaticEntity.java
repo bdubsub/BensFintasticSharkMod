@@ -330,6 +330,30 @@ public abstract class BfsAquaticEntity<T extends BfsAquaticEntity<T>> extends Sm
     }
 
     @Override
+    protected @NotNull net.minecraft.world.InteractionResult mobInteract(
+            @NotNull net.minecraft.world.entity.player.Player player,
+            @NotNull net.minecraft.world.InteractionHand hand) {
+        net.minecraft.world.item.ItemStack held = player.getItemInHand(hand);
+        if (held.is(net.minecraft.world.item.Items.WATER_BUCKET) && this.isAlive()) {
+            tfar.bensfintasticsharks.item.BfsMobBucketItem bucketItem =
+                    tfar.bensfintasticsharks.item.BfsMobBucketItem.bucketFor(this.getType());
+            if (bucketItem != null) {
+                if (!this.level().isClientSide) {
+                    this.playSound(net.minecraft.sounds.SoundEvents.BUCKET_FILL_FISH, 1.0F, 1.0F);
+                    net.minecraft.world.item.ItemStack filled = new net.minecraft.world.item.ItemStack(bucketItem);
+                    tfar.bensfintasticsharks.item.BfsMobBucketItem.saveEntityToBucket(this, filled);
+                    net.minecraft.world.item.ItemStack result =
+                            net.minecraft.world.item.ItemUtils.createFilledResult(held, player, filled, false);
+                    player.setItemInHand(hand, result);
+                    this.discard();
+                }
+                return net.minecraft.world.InteractionResult.sidedSuccess(this.level().isClientSide);
+            }
+        }
+        return super.mobInteract(player, hand);
+    }
+
+    @Override
     public @NotNull net.minecraft.world.entity.EntityDimensions getDimensions(@NotNull net.minecraft.world.entity.Pose pose) {
         net.minecraft.world.entity.EntityDimensions d = super.getDimensions(pose);
         float s = getBfsScale();

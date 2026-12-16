@@ -217,6 +217,8 @@ public class WaterDisturbanceListeners {
         if (player == null) return;
         if (event.getLevel().isClientSide()) return;
         if (!player.isInWater()) return;
+        // Full Dive Suit + Aqua Affinity helmet: silent underwater mining (zero disturbance for nearby sharks).
+        if (tfar.bensfintasticsharks.dive.DiveSuitEligibility.hasSilentUnderwaterWork(player)) return;
         if (!event.getLevel().getFluidState(event.getPos()).is(FluidTags.WATER)) {
             // Adjacent water — still a disturbance if there's water nearby.
             boolean nearWater = false;

@@ -2,8 +2,12 @@ package tfar.bensfintasticsharks.dive;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
 import tfar.bensfintasticsharks.network.DiveNetworking;
 import tfar.bensfintasticsharks.debug.BfsDebugManager;
 
@@ -47,17 +51,29 @@ public final class DiveOxygenManager {
             boolean consumed = false;
             boolean refilled = false;
             if (inBubbleColumn && !externalBreathing) {
+                int bubbleRefill = effectiveBubbleRefillTicks(player);
                 if (reserve < MAX_RESERVE_TICKS) {
-                    reserve = Math.min(MAX_RESERVE_TICKS, reserve + BUBBLE_COLUMN_REFILL_TICKS);
+                    reserve = Math.min(MAX_RESERVE_TICKS, reserve + bubbleRefill);
                     writeReserve(data, reserve);
                     refilled = true;
                     transition = reserve == MAX_RESERVE_TICKS ? "bubble_refill_complete" : "bubble_refilled";
                 } else {
                     transition = "bubble_full";
                 }
+                if (DiveSuitEligibility.soulSpeedLevel(player) > 0) {
+                    DiveTravelController.refillAllDashCharges(player);
+                    DiveTravelController.grantVentSurge(player, DiveTravelController.VENT_SURGE_DURATION_TICKS);
+                    if (player instanceof ServerPlayer sp && sp.tickCount % 20 == 0 && sp.getRandom().nextFloat() < 0.04F) {
+                        var boots = sp.getItemBySlot(EquipmentSlot.FEET);
+                        if (!boots.isEmpty()) {
+                            boots.hurtAndBreak(1, sp, p -> p.broadcastBreakEvent(EquipmentSlot.FEET));
+                        }
+                    }
+                }
                 player.setAirSupply(player.getMaxAirSupply());
             } else if (submerged && !externalBreathing) {
-                int accumulatedDrain = data.getInt(DRAIN_REMAINDER_KEY) + drainTicksPerSecond;
+                int effectiveDrain = effectiveDrainTicksPerSecond(player);
+                int accumulatedDrain = data.getInt(DRAIN_REMAINDER_KEY) + effectiveDrain;
                 int drain = accumulatedDrain / 20;
                 data.putInt(DRAIN_REMAINDER_KEY, accumulatedDrain % 20);
                 if (reserve > 0 && drain > 0) {
@@ -74,7 +90,8 @@ public final class DiveOxygenManager {
                     transition = "drain_paused";
                 }
             } else if (!submerged && reserve < MAX_RESERVE_TICKS) {
-                reserve = Math.min(MAX_RESERVE_TICKS, reserve + REAL_AIR_REFILL_TICKS);
+                int airRefill = effectiveAirRefillTicks(player);
+                reserve = Math.min(MAX_RESERVE_TICKS, reserve + airRefill);
                 writeReserve(data, reserve);
                 refilled = true;
                 transition = reserve == MAX_RESERVE_TICKS ? "refill_complete" : "refilled";
@@ -113,6 +130,35 @@ public final class DiveOxygenManager {
         refreshSync(player);
     }
 
+    /** Deducts oxygen reserve ticks (e.g. Swim-Dash O2 burst or Thorns shock discharge) and syncs immediately. */
+    public static int consumeReserve(Player player, int amountTicks) {
+        if (player == null || amountTicks <= 0 || player.isCreative() || player.isSpectator()) {
+            return player == null ? 0 : storedReserve(player);
+        }
+        CompoundTag data = player.getPersistentData();
+        Initialization initialization = ensureInitialized(data);
+        if (!initialization.supported()) return 0;
+        int next = Math.max(0, readReserve(data) - amountTicks);
+        writeReserve(data, next);
+        if (player instanceof ServerPlayer serverPlayer) {
+            refreshSync(serverPlayer);
+        }
+        return next;
+    }
+
+    public static int effectiveAirRefillTicks(Player player) {
+        // Respiration closed-circuit scrubber refills 30% slower at the surface.
+        return respirationLevel(player) > 0 ? Math.max(1, (REAL_AIR_REFILL_TICKS * 7) / 10) : REAL_AIR_REFILL_TICKS;
+    }
+
+    public static int effectiveBubbleRefillTicks(Player player) {
+        int base = respirationLevel(player) > 0
+                ? Math.max(1, (BUBBLE_COLUMN_REFILL_TICKS * 7) / 10)
+                : BUBBLE_COLUMN_REFILL_TICKS;
+        // Soul Speed doubles bubble-column refill rate.
+        return DiveSuitEligibility.soulSpeedLevel(player) > 0 ? base * 2 : base;
+    }
+
     public static int storedReserve(Player player) {
         CompoundTag data = player.getPersistentData();
         return data.contains(RESERVE_KEY) ? readReserve(data) : 0;
@@ -120,6 +166,27 @@ public final class DiveOxygenManager {
 
     public static int drainTicksPerSecond() {
         return drainTicksPerSecond;
+    }
+
+    public static int respirationLevel(Player player) {
+        if (player == null) return 0;
+        return Mth.clamp(EnchantmentHelper.getItemEnchantmentLevel(Enchantments.RESPIRATION,
+                player.getItemBySlot(EquipmentSlot.HEAD)), 0, 3);
+    }
+
+    /**
+     * Effective oxygen drain ticks per second accounting for Respiration on the Dive Helmet:
+     * Level 0: 100% (5:00), Level I: 75% (6:40), Level II: 60% (8:20), Level III: 50% (10:00).
+     */
+    public static int effectiveDrainTicksPerSecond(Player player) {
+        int base = drainTicksPerSecond;
+        if (base <= 0) return 0;
+        return switch (respirationLevel(player)) {
+            case 1 -> Math.max(1, (base * 3 + 2) / 4);
+            case 2 -> Math.max(1, (base * 3 + 2) / 5);
+            case 3 -> Math.max(1, (base + 1) / 2);
+            default -> base;
+        };
     }
 
     public static int setDrainTicksPerSecond(int ticksPerSecond) {
@@ -238,13 +305,14 @@ public final class DiveOxygenManager {
                 : externalBreathing ? "external_breathing"
                 : inBubbleColumn ? "bubble_column"
                 : eligibility.submergedEyes() ? reserve > 0 ? "protected" : "empty" : "air";
+        int effectiveDrain = effectiveDrainTicksPerSecond(player);
         boolean initialized = data.getBoolean(SYNC_INITIALIZED_KEY);
         boolean modeChanged = !initialized
                 || data.getBoolean(SYNC_FULL_KEY) != eligibility.fullSuit()
                 || data.getBoolean(SYNC_ELIGIBLE_KEY) != eligibility.eligible()
                 || !movementMode.equals(data.getString(SYNC_MOVEMENT_KEY))
                 || !oxygenMode.equals(data.getString(SYNC_OXYGEN_KEY))
-                || data.getInt(SYNC_DRAIN_KEY) != drainTicksPerSecond;
+                || data.getInt(SYNC_DRAIN_KEY) != effectiveDrain;
         if (!modeChanged && serverPlayer.tickCount % 20 != 0) return;
         long revision = data.getLong(REVISION_KEY) + 1L;
         data.putLong(REVISION_KEY, revision);
@@ -253,10 +321,10 @@ public final class DiveOxygenManager {
         data.putBoolean(SYNC_ELIGIBLE_KEY, eligibility.eligible());
         data.putString(SYNC_MOVEMENT_KEY, movementMode);
         data.putString(SYNC_OXYGEN_KEY, oxygenMode);
-        data.putInt(SYNC_DRAIN_KEY, drainTicksPerSecond);
+        data.putInt(SYNC_DRAIN_KEY, effectiveDrain);
         DiveNetworking.send(serverPlayer, reserve, revision,
                 eligibility.eligible() && initialization.supported(), movementMode, oxygenMode,
-                drainTicksPerSecond);
+                effectiveDrain);
     }
 
     private record Initialization(boolean supported, boolean corrupt, boolean unsupported, String reason) {

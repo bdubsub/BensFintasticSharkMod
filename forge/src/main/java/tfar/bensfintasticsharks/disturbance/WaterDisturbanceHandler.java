@@ -72,8 +72,13 @@ public class WaterDisturbanceHandler {
             DisturbanceSettings.Effective settings = DisturbanceSettings.resolve(sharkLike, event.getSourceKind());
             ReactionKey key = new ReactionKey(level.dimension(), sharkLike.getUUID(), event.getSourceKind());
             Long previous = LAST_REACTION.get(key);
+            double rawDistance = Math.sqrt(sharkLike.distanceToSqr(Vec3.atCenterOf(event.getSource())));
+            // Full Dive Suit + Swift Sneak leggings while crouching: halves shark detection radius.
+            double effectiveDistance = (event.getSourceEntity() instanceof net.minecraft.world.entity.player.Player p
+                    && tfar.bensfintasticsharks.dive.DiveSuitEligibility.isStealthStalking(p))
+                    ? rawDistance * 2.0D : rawDistance;
             DisturbanceSettings.Decision decision = DisturbanceSettings.evaluate(settings,
-                    event.getStrength(), Math.sqrt(sharkLike.distanceToSqr(Vec3.atCenterOf(event.getSource()))), tick, previous);
+                    event.getStrength(), effectiveDistance, tick, previous);
             String outcome = decision.outcome();
             String reason = decision.reason();
             if (decision.accepted()) {

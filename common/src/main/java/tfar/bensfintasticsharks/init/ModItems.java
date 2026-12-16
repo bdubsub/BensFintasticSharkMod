@@ -2,7 +2,9 @@ package tfar.bensfintasticsharks.init;
 
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.*;
+import tfar.bensfintasticsharks.item.BfsMobBucketItem;
 import tfar.bensfintasticsharks.item.BfsSpawnEggItem;
+import tfar.bensfintasticsharks.item.ChumBucketItem;
 import tfar.bensfintasticsharks.item.DiveArmorMaterial;
 import tfar.bensfintasticsharks.item.FlavorItem;
 import tfar.bensfintasticsharks.item.HiddenItem;
@@ -131,6 +133,19 @@ public class ModItems {
     public static final Item COOKED_ATLANTIC_COD = new Item(new Item.Properties().food(COOKED_ATLANTIC_COD_FOOD));
     public static final Item RAW_ATLANTIC_SALMON = new Item(new Item.Properties().food(RAW_ATLANTIC_FISH));
     public static final Item COOKED_ATLANTIC_SALMON = new Item(new Item.Properties().food(COOKED_ATLANTIC_SALMON_FOOD));
+
+    // Chum bucket: spread bait into water to attract and calm nearby sharks.
+    public static final Item CHUM_BUCKET = new ChumBucketItem(new Item.Properties().stacksTo(16));
+
+    // Water buckets for small scoopable BFS marine life (preserve variant, scale, health, custom name).
+    public static final Item AMERICAN_LOBSTER_BUCKET = new BfsMobBucketItem(ModEntityTypes.AMERICAN_LOBSTER, new Item.Properties().stacksTo(1));
+    public static final Item NAUTILUS_BUCKET = new BfsMobBucketItem(ModEntityTypes.NAUTILUS, new Item.Properties().stacksTo(1));
+    public static final Item COMMON_OCTOPUS_BUCKET = new BfsMobBucketItem(ModEntityTypes.COMMON_OCTOPUS, new Item.Properties().stacksTo(1));
+    public static final Item CARIBBEAN_REEF_OCTOPUS_BUCKET = new BfsMobBucketItem(ModEntityTypes.CARIBBEAN_REEF_OCTOPUS, new Item.Properties().stacksTo(1));
+    public static final Item ATLANTIC_COD_BUCKET = new BfsMobBucketItem(ModEntityTypes.ATLANTIC_COD, new Item.Properties().stacksTo(1));
+    public static final Item ATLANTIC_SALMON_BUCKET = new BfsMobBucketItem(ModEntityTypes.ATLANTIC_SALMON, new Item.Properties().stacksTo(1));
+    public static final Item BLACK_SEA_NETTLE_JELLYFISH_BUCKET = new BfsMobBucketItem(ModEntityTypes.BLACK_SEA_NETTLE_JELLYFISH, new Item.Properties().stacksTo(1));
+    public static final Item CANNONBALL_JELLYFISH_BUCKET = new BfsMobBucketItem(ModEntityTypes.CANNONBALL_JELLYFISH, new Item.Properties().stacksTo(1));
 
     // Permanent aquatic vegetation. These ordinary BlockItems are intentionally visible in
     // the existing creative tab, unlike the hidden advancement-only items below.

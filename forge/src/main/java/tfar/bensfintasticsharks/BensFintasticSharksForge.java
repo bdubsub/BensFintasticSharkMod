@@ -88,10 +88,12 @@ public class BensFintasticSharksForge {
         MinecraftForge.EVENT_BUS.addListener(this::trading);
         MinecraftForge.EVENT_BUS.addListener(this::onLivingDeath);
         MinecraftForge.EVENT_BUS.addListener(this::onLivingDamage);
+        MinecraftForge.EVENT_BUS.addListener(this::onLivingKnockBack);
         MinecraftForge.EVENT_BUS.addListener(this::onEntityMount);
         MinecraftForge.EVENT_BUS.register(new tfar.bensfintasticsharks.entity.SharkPreyDropHandler());
         MinecraftForge.EVENT_BUS.addListener(this::onRegisterCommands);
         MinecraftForge.EVENT_BUS.addListener(this::onEntityJoin);
+        MinecraftForge.EVENT_BUS.addListener(this::onChumLevelTick);
         MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.LOWEST, true,
                 tfar.bensfintasticsharks.fishing.FishingCatchDelivery::onItemFished);
         MinecraftForge.EVENT_BUS.addListener(tfar.bensfintasticsharks.fishing.FishingCatchDelivery::onServerTick);
@@ -122,13 +124,52 @@ public class BensFintasticSharksForge {
 
             if (vehicle !=  null &&vehicle.getType().is(ModTags.EntityTypes.SHARKS)) {
                 event.player.setForcedPose(Pose.SWIMMING);
+                // Dive Suit + Thorns Chestplate: Anti-Shark Shock Mesh breaks grabs early at an O2 & durability cost.
+                if (!event.player.level().isClientSide
+                        && event.player instanceof ServerPlayer serverPlayer
+                        && vehicle instanceof SharkGrabber grabber
+                        && grabber.getGrabTimer() > 0
+                        && DiveSuitEligibility.evaluate(serverPlayer).fullSuit()) {
+                    int thornsLv = DiveSuitEligibility.thornsLevel(serverPlayer);
+                    if (thornsLv > 0) {
+                        var pdata = serverPlayer.getPersistentData();
+                        int holdTicks = pdata.getInt("bfs_thorns_grab_ticks") + 1;
+                        int threshold = Math.max(8, 22 - thornsLv * 4);
+                        if (holdTicks >= threshold) {
+                            pdata.remove("bfs_thorns_grab_ticks");
+                            grabber.releaseGrabPassengers();
+                            if (vehicle instanceof AbstractSharkEntity<?> shark) {
+                                shark.setTarget(null);
+                                shark.setSharkState(AbstractSharkEntity.SharkState.IDLE);
+                                shark.hurt(serverPlayer.damageSources().thorns(serverPlayer), 2.0F + thornsLv * 1.5F);
+                            }
+                            DiveOxygenManager.consumeReserve(serverPlayer, 240); // 12s O2 discharge cost
+                            var chest = serverPlayer.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST);
+                            if (!chest.isEmpty()) {
+                                chest.hurtAndBreak(2, serverPlayer, p -> p.broadcastBreakEvent(net.minecraft.world.entity.EquipmentSlot.CHEST));
+                            }
+                            if (serverPlayer.level() instanceof net.minecraft.server.level.ServerLevel sl) {
+                                sl.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK,
+                                        serverPlayer.getX(), serverPlayer.getY() + 0.8D, serverPlayer.getZ(),
+                                        18, 0.45D, 0.45D, 0.45D, 0.15D);
+                                sl.playSound(null, serverPlayer.blockPosition(),
+                                        net.minecraft.sounds.SoundEvents.GUARDIAN_ATTACK,
+                                        net.minecraft.sounds.SoundSource.PLAYERS, 0.85F, 1.55F);
+                            }
+                        } else {
+                            pdata.putInt("bfs_thorns_grab_ticks", holdTicks);
+                        }
+                    }
+                }
             } else if (DiveSuitEligibility.evaluate(event.player).eligible()) {
+                event.player.getPersistentData().remove("bfs_thorns_grab_ticks");
                 if (tfar.bensfintasticsharks.dive.DiveTravelController.isSwimDashing(event.player)) {
                     event.player.setForcedPose(Pose.SWIMMING);
                 } else {
                     event.player.setForcedPose(event.player.isCrouching() ? Pose.CROUCHING : Pose.STANDING);
                 }
             } else {
+                event.player.getPersistentData().remove("bfs_thorns_grab_ticks");
                 event.player.setForcedPose(null);
             }
 
@@ -187,11 +228,23 @@ public class BensFintasticSharksForge {
         float before = event.getNewSpeed();
         float after = before;
         String reason = "ineligible";
-        if (eligibility.eligible() && player.isEyeInFluid(FluidTags.WATER)
-                && !EnchantmentHelper.hasAquaAffinity(player)) {
-            after = before * 5.0F;
-            event.setNewSpeed(after);
-            reason = "removed_underwater_penalty";
+        if (eligibility.fullSuit() && player.isInWaterOrBubble()) {
+            boolean hasAquaAffinity = EnchantmentHelper.hasAquaAffinity(player);
+            if (player.isEyeInFluid(FluidTags.WATER) && !hasAquaAffinity) {
+                after *= 5.0F;
+                reason = "removed_underwater_penalty";
+            }
+            if (!player.onGround()) {
+                after *= 5.0F;
+                reason = "removed_underwater_floating_penalty";
+            }
+            if (hasAquaAffinity && player.isEyeInFluid(FluidTags.WATER)) {
+                after *= 1.30F;
+                reason = "aqua_affinity_dive_bonus";
+            }
+            if (after != before) {
+                event.setNewSpeed(after);
+            }
         }
         if (player instanceof ServerPlayer serverPlayer) {
             BlockState state = event.getState();
@@ -236,6 +289,8 @@ public class BensFintasticSharksForge {
         DiveOxygenManager.resetDebugSettings();
         BensFintasticSharks.PLAYER_FOUND_ENTITY.clearAllLookProgress();
         GoreDebugSettings.reset();
+        ChumScentRegistry.clearAll();
+        TRACKED_CHUM_ITEMS.clear();
         for (net.minecraft.server.level.ServerLevel level : event.getServer().getAllLevels()) {
             for (Entity entity : level.getAllEntities()) {
                 if (entity instanceof SharkGrabber grabber) {
@@ -259,12 +314,42 @@ public class BensFintasticSharksForge {
         tfar.bensfintasticsharks.command.BfsCommands.register(event.getDispatcher());
     }
 
+    private static final java.util.Map<ResourceKey<net.minecraft.world.level.Level>, java.util.Set<java.util.UUID>> TRACKED_CHUM_ITEMS =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
     private void onEntityJoin(net.minecraftforge.event.entity.EntityJoinLevelEvent event) {
         if (event.getLevel().isClientSide) return;
+        if (event.getEntity() instanceof net.minecraft.world.entity.item.ItemEntity itemEntity
+                && ChumScentRegistry.isChumBaitItem(itemEntity.getItem())) {
+            TRACKED_CHUM_ITEMS.computeIfAbsent(event.getLevel().dimension(),
+                    k -> java.util.concurrent.ConcurrentHashMap.newKeySet()).add(itemEntity.getUUID());
+            return;
+        }
         if (!(event.getEntity() instanceof net.minecraft.world.entity.LivingEntity le)) return;
         var id = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(le.getType());
         if (id == null || !BensFintasticSharks.MOD_ID.equals(id.getNamespace())) return;
         applySpeciesAttributes(le);
+    }
+
+    private void onChumLevelTick(TickEvent.LevelTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || event.level.isClientSide
+                || !(event.level instanceof net.minecraft.server.level.ServerLevel level)) return;
+        ChumScentRegistry.tickLevel(level);
+        if (level.getGameTime() % 10 != 0) return;
+        var ids = TRACKED_CHUM_ITEMS.get(level.dimension());
+        if (ids == null || ids.isEmpty()) return;
+        ids.removeIf(uuid -> {
+            Entity e = level.getEntity(uuid);
+            if (!(e instanceof net.minecraft.world.entity.item.ItemEntity itemEntity)
+                    || !itemEntity.isAlive()
+                    || !ChumScentRegistry.isChumBaitItem(itemEntity.getItem())) {
+                return true;
+            }
+            if (itemEntity.isInWaterOrBubble()) {
+                ChumScentRegistry.refreshItemScent(level, itemEntity);
+            }
+            return false;
+        });
     }
 
     private void applySpeciesAttributes(net.minecraft.world.entity.LivingEntity entity) {
@@ -321,6 +406,16 @@ public class BensFintasticSharksForge {
                     false, // visible particles
                     true   // show icon
             ));
+        }
+    }
+
+    private void onLivingKnockBack(net.minecraftforge.event.entity.living.LivingKnockBackEvent event) {
+        if (!(event.getEntity() instanceof Player player)) return;
+        if (!player.isInWaterOrBubble() || !DiveSuitEligibility.evaluate(player).fullSuit()) return;
+        int ff = DiveSuitEligibility.featherFallingLevel(player);
+        if (ff > 0) {
+            // Neutral Buoyancy Trim trade-off: lighter ballast increases underwater knockback slightly.
+            event.setStrength(event.getStrength() * (1.0F + 0.12F * ff));
         }
     }
 
