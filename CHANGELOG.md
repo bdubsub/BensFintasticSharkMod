@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.0-rc.6
+
+This release candidate targets Minecraft 1.20.1 and Forge 47.2.0 and addresses Capitán Ben's RC5 feedback, animation Molang fixes, armor model and stand fixes, drowning and shark chase improvements, seabed tooth pose variety, and configurable gameplay options.
+
+### Bug Fixes
+
+* **Frozen mob animations (`q.anim_time` → `query.anim_time`):** Replaced all 300 Bedrock `q.anim_time` shorthand references with GeckoLib 4's `query.anim_time` across 10 entity animation packs (fixing frozen swimming animations on Harbor Seal, Tiger Shark, Sand Tiger Shark, and Green Sea Turtle, plus partial Molang freezes on Orca, American Lobster, Bottlenose Dolphin, Blacktip Reef Shark, and Giant Moray Eel), tightened Green Sea Turtle's swim transition threshold, and added a contract test preventing future `q.anim_time` regressions.
+* **Male Orca beached dorsal fin pivot:** Moved `DorsalFin`'s pivot in `orca.geo.json` from the fin tip (`y = 62.55`) down to the fin base (`y = 32.15`, matching `orca_female.geo.json`) so the dorsal fin flops naturally when beached.
+* **Dive Armor z-fighting:** Offset coplanar faces on the brass collar (`armorBody[0]`), oxygen tank manifold and connector (`armorBody[8/9]`), and helmet cheek vents (`armorHead[3/8]`) in `dive_armor.geo.json`.
+* **Dive Armor drowning when oxygen depletes:** Stopped `DiveOxygenManager` from resetting negative `airSupply` back to `0` once the dive suit reserve hits empty, allowing vanilla drowning damage to trigger normally.
+* **Prismarine Armor chestplate shoulders on Armor Stands:** Kept Forge's armor-layer `HumanoidModel` on `ArmorStand` entities so default armless armor stands render both chestplate shoulder pauldrons.
+* **Sharks stuck on shallow seafloor hills while chasing prey:** Added upward obstacle-cresting lift and waypoint bias on horizontal water collisions with open water overhead, plus a 2-second stall disengage toward deeper water.
+
+### Added and Changed
+
+* **Shed Shark Tooth seabed pose variety & config:** Expanded `ShedSharkToothBlock` to 4 poses (`angled_left`, `angled_right`, `steep`, `flat`) across 4 compass facings (16 natural seabed orientations, 18 new 3D voxel models) and added `[tooth_shedding]` server config options (`enabled`, `chance`, `cooldown_ticks`, `max_depth`).
+* **Mob-size-scaled blood explosions & config:** Scaled blood burst particle counts, remains chunk counts, size, and spread across `SMALL`, `MEDIUM`, `LARGE`, and `HUGE` mob size tiers, toggleable via `scaleBloodByMobSize` in `bfs-client.toml`.
+* **Zippy attack thunder sound & config:** Added `LIGHTNING_BOLT_THUNDER` + `LIGHTNING_BOLT_IMPACT` sound effects when the Zippy Common Thresher Shark variant lands an attack, configurable via `[audio]` (`zippy_thunder_sound_enabled`, `zippy_thunder_volume`).
+* **Spawn egg rarity tint removed:** Kept spawn egg item textures untinted (`0xFFFFFF`) across all variants while retaining rarity-colored variant labels.
+* **Item naming & `(wip)` Codex:** Renamed Megalodon Tooth to `"Megalodon" Tooth`, updated Lost Manuscript to `Lost Manuscript (wip)`, and re-enabled `Capitán Ben's Codex (wip)` with crafting recipes and work-in-progress tooltips.
+* **Fish buckets & Chum Bucket disabled:** Temporarily disabled the 8 marine life buckets and Chum Bucket (hidden from creative tabs, interactions and chum feeding disabled, chum recipes removed, cod/salmon bucket fallback restored to vanilla) while keeping registry IDs save-safe until final textures are ready.
+
 ## 1.0-rc.5
 
 This release candidate targets Minecraft 1.20.1 and Forge 47.2.0 and is the largest update since RC4, adding the Female Orca, updated animations for 11 species, the Spyglass Species Identification HUD, 8 bucketable marine creatures, Chum Buckets and shark calm-down feeding, 3D voxel Shed Shark Teeth on the seabed, a redesigned hotbar-aligned multi-dash Dive Suit HUD, and 7 Dive Suit enchant twists.
