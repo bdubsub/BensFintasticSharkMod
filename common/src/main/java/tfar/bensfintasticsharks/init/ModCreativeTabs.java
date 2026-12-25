@@ -17,6 +17,10 @@ public class ModCreativeTabs {
                                 || (item != ModItems.SHARK_CODEX
                                 && item != ModItems.CODEX_PAGE
                                 && item != ModItems.CODEX_VOLUME))
+                        .filter(item -> tfar.bensfintasticsharks.item.BfsMobBucketItem.ENABLED
+                                || !(item instanceof tfar.bensfintasticsharks.item.BfsMobBucketItem))
+                        .filter(item -> tfar.bensfintasticsharks.item.ChumBucketItem.ENABLED
+                                || !(item instanceof tfar.bensfintasticsharks.item.ChumBucketItem))
                         .forEach(output::accept);
             })
             .icon(ModItems.BFS_LOGO::getDefaultInstance).build();

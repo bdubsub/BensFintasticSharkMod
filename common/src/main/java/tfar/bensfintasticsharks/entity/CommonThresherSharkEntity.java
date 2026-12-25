@@ -174,6 +174,26 @@ public class CommonThresherSharkEntity extends AbstractSharkEntity<CommonThreshe
     }
 
     @Override
+    public boolean doHurtTarget(Entity target) {
+        boolean hurt = super.doHurtTarget(target);
+        if (hurt && isZippy() && !level().isClientSide
+                && tfar.bensfintasticsharks.config.BfsRuntimeConfig.zippyThunderSoundEnabled()) {
+            float volume = tfar.bensfintasticsharks.config.BfsRuntimeConfig.zippyThunderVolume();
+            if (volume > 0.0F) {
+                level().playSound(null, target.getX(), target.getY(), target.getZ(),
+                        net.minecraft.sounds.SoundEvents.LIGHTNING_BOLT_THUNDER,
+                        net.minecraft.sounds.SoundSource.HOSTILE, volume,
+                        0.85F + getRandom().nextFloat() * 0.25F);
+                level().playSound(null, target.getX(), target.getY(), target.getZ(),
+                        net.minecraft.sounds.SoundEvents.LIGHTNING_BOLT_IMPACT,
+                        net.minecraft.sounds.SoundSource.HOSTILE, volume * 0.8F,
+                        0.9F + getRandom().nextFloat() * 0.2F);
+            }
+        }
+        return hurt;
+    }
+
+    @Override
     public void thunderHit(ServerLevel $$0, LightningBolt $$1) {
         setVariant(Variant.ZIPPY);
     }

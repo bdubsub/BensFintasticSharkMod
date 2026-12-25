@@ -95,7 +95,10 @@ public class AtlanticCodEntity extends Cod {
 
     @Override
     public @NotNull net.minecraft.world.item.ItemStack getBucketItemStack() {
-        return new net.minecraft.world.item.ItemStack(tfar.bensfintasticsharks.init.ModItems.ATLANTIC_COD_BUCKET);
+        return new net.minecraft.world.item.ItemStack(
+                tfar.bensfintasticsharks.item.BfsMobBucketItem.ENABLED
+                        ? tfar.bensfintasticsharks.init.ModItems.ATLANTIC_COD_BUCKET
+                        : net.minecraft.world.item.Items.COD_BUCKET);
     }
 
     @Override

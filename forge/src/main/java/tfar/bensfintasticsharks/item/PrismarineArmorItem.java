@@ -38,10 +38,14 @@ public class PrismarineArmorItem extends ArmorItem implements GeoItem {
                     this.renderer = new PrismarineArmorRenderer();
 
                 HumanoidModel<?> poseSource = original;
-                var entityRenderer = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(livingEntity);
-                if (entityRenderer instanceof LivingEntityRenderer<?, ?> livingRenderer
-                        && livingRenderer.getModel() instanceof HumanoidModel<?> humanoidModel) {
-                    poseSource = humanoidModel;
+                // Keep Forge's armor-layer `original` model on ArmorStands: ArmorStandModel sets
+                // leftArm/rightArm visible=false when showArms=false, which hid the chestplate shoulders.
+                if (!(livingEntity instanceof net.minecraft.world.entity.decoration.ArmorStand)) {
+                    var entityRenderer = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(livingEntity);
+                    if (entityRenderer instanceof LivingEntityRenderer<?, ?> livingRenderer
+                            && livingRenderer.getModel() instanceof HumanoidModel<?> humanoidModel) {
+                        poseSource = humanoidModel;
+                    }
                 }
                 this.renderer.prepForRender(livingEntity, itemStack, equipmentSlot, poseSource);
 

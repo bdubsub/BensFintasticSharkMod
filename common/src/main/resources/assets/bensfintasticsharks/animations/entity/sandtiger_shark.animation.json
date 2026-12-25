@@ -3219,13 +3219,13 @@
 					"rotation": {
 						"vector": [
 							0,
-							"math.sin(q.anim_time*240)*10",
+							"math.sin(query.anim_time*240)*10",
 							0
 						]
 					},
 					"position": {
 						"vector": [
-							"-math.sin(q.anim_time*240-60)*1",
+							"-math.sin(query.anim_time*240-60)*1",
 							0,
 							0
 						]
@@ -3235,7 +3235,7 @@
 					"rotation": {
 						"vector": [
 							0,
-							"math.sin(q.anim_time*240-30)*5",
+							"math.sin(query.anim_time*240-30)*5",
 							0
 						]
 					}
@@ -3244,7 +3244,7 @@
 					"rotation": {
 						"vector": [
 							0,
-							"math.sin(q.anim_time*240-60)*8",
+							"math.sin(query.anim_time*240-60)*8",
 							0
 						]
 					}
@@ -3253,7 +3253,7 @@
 					"rotation": {
 						"vector": [
 							0,
-							"math.sin(q.anim_time*240-120)*10",
+							"math.sin(query.anim_time*240-120)*10",
 							0
 						]
 					}
@@ -3262,7 +3262,7 @@
 					"rotation": {
 						"vector": [
 							0,
-							"math.sin(q.anim_time*240-60)*13",
+							"math.sin(query.anim_time*240-60)*13",
 							0
 						]
 					}
@@ -3271,7 +3271,7 @@
 					"rotation": {
 						"vector": [
 							0,
-							"math.sin(q.anim_time*240-120)*15",
+							"math.sin(query.anim_time*240-120)*15",
 							0
 						]
 					}
@@ -3280,7 +3280,7 @@
 					"rotation": {
 						"vector": [
 							0,
-							"-math.sin(q.anim_time*240-30)*6",
+							"-math.sin(query.anim_time*240-30)*6",
 							0
 						]
 					}
@@ -3289,7 +3289,7 @@
 					"rotation": {
 						"vector": [
 							0,
-							"-math.sin(q.anim_time*240-60)*7",
+							"-math.sin(query.anim_time*240-60)*7",
 							0
 						]
 					}
@@ -3304,13 +3304,13 @@
 					"rotation": {
 						"vector": [
 							0,
-							"math.sin(q.anim_time*480)*8",
+							"math.sin(query.anim_time*480)*8",
 							0
 						]
 					},
 					"position": {
 						"vector": [
-							"-math.sin(q.anim_time*480-30)*1.5",
+							"-math.sin(query.anim_time*480-30)*1.5",
 							0,
 							0
 						]
@@ -3320,7 +3320,7 @@
 					"rotation": {
 						"vector": [
 							0,
-							"math.sin(q.anim_time*480)*8",
+							"math.sin(query.anim_time*480)*8",
 							0
 						]
 					}
@@ -3329,7 +3329,7 @@
 					"rotation": {
 						"vector": [
 							0,
-							"math.sin(q.anim_time*480-30)*11",
+							"math.sin(query.anim_time*480-30)*11",
 							0
 						]
 					}
@@ -3338,7 +3338,7 @@
 					"rotation": {
 						"vector": [
 							0,
-							"math.sin(q.anim_time*480-60)*14",
+							"math.sin(query.anim_time*480-60)*14",
 							0
 						]
 					}
@@ -3347,7 +3347,7 @@
 					"rotation": {
 						"vector": [
 							0,
-							"math.sin(q.anim_time*480-120)*18",
+							"math.sin(query.anim_time*480-120)*18",
 							0
 						]
 					}
@@ -3356,7 +3356,7 @@
 					"rotation": {
 						"vector": [
 							0,
-							"math.sin(q.anim_time*480-60)*25",
+							"math.sin(query.anim_time*480-60)*25",
 							0
 						]
 					}
@@ -3365,7 +3365,7 @@
 					"rotation": {
 						"vector": [
 							0,
-							"-math.sin(q.anim_time*480-60)*8",
+							"-math.sin(query.anim_time*480-60)*8",
 							0
 						]
 					}
@@ -3374,7 +3374,7 @@
 					"rotation": {
 						"vector": [
 							0,
-							"-math.sin(q.anim_time*480-60)*13",
+							"-math.sin(query.anim_time*480-60)*13",
 							0
 						]
 					}
@@ -3383,8 +3383,8 @@
 					"rotation": {
 						"vector": [
 							-12.5,
-							"-(math.sin(q.anim_time*480-60)*5)",
-							"-(math.sin(q.anim_time*480-60)*5)"
+							"-(math.sin(query.anim_time*480-60)*5)",
+							"-(math.sin(query.anim_time*480-60)*5)"
 						]
 					}
 				},
@@ -3392,15 +3392,15 @@
 					"rotation": {
 						"vector": [
 							-12.5,
-							"math.sin(q.anim_time*480-60)*5",
-							"math.sin(q.anim_time*480-60)*5"
+							"math.sin(query.anim_time*480-60)*5",
+							"math.sin(query.anim_time*480-60)*5"
 						]
 					}
 				},
 				"Jaw": {
 					"rotation": {
 						"vector": [
-							"15-math.sin(q.anim_time*480-120)*5",
+							"15-math.sin(query.anim_time*480-120)*5",
 							0,
 							0
 						]
@@ -5411,7 +5411,7 @@
 						"vector": [
 							0,
 							0,
-							"-37.5+math.sin(q.anim_time*90)*0.5"
+							"-37.5+math.sin(query.anim_time*90)*0.5"
 						]
 					}
 				},
@@ -5419,7 +5419,7 @@
 					"rotation": {
 						"vector": [
 							1.7298,
-							"2.6477-math.sin(q.anim_time*90)*0.5",
+							"2.6477-math.sin(query.anim_time*90)*0.5",
 							-9.7711
 						]
 					}
@@ -5428,7 +5428,7 @@
 					"rotation": {
 						"vector": [
 							-17.5,
-							"-15-math.sin(q.anim_time*90-60)*0.5",
+							"-15-math.sin(query.anim_time*90-60)*0.5",
 							0
 						]
 					}

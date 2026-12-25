@@ -550,40 +550,31 @@ public final class BfsDiveGameTests {
     }
 
     @GameTest(template = "empty", batch = "bfs_dive", timeoutTicks = 60)
-    public static void bucketMarineLifePreservesVariantAndScale(GameTestHelper helper) {
+    public static void depletedDiveOxygenAllowsVanillaDrowning(GameTestHelper helper) {
         prepareWater(helper);
-        var lobster = tfar.bensfintasticsharks.init.ModEntityTypes.AMERICAN_LOBSTER.create(helper.getLevel());
-        helper.assertTrue(lobster != null, "American Lobster must spawn");
-        lobster.setPos(helper.absolutePos(new BlockPos(3, 3, 3)).getCenter());
-        lobster.setBfsVariantId(4); // Rare Red variant
-        lobster.setBfsScale(1.18F);
-        lobster.setCustomName(net.minecraft.network.chat.Component.literal("Pinchy"));
-        helper.getLevel().addFreshEntity(lobster);
+        MutableTestPlayer player = makeMutablePlayer(helper, new BlockPos(3, 3, 3));
+        equipFullSuit(player);
+        helper.runAfterDelay(5, () -> {
+            DiveOxygenManager.readReserve(player);
+            setReserve(player, 0);
+            player.setAirSupply(0);
 
-        ItemStack bucket = new ItemStack(ModItems.AMERICAN_LOBSTER_BUCKET);
-        tfar.bensfintasticsharks.item.BfsMobBucketItem.saveEntityToBucket(lobster, bucket);
-        lobster.discard();
-
-        BlockPos releasePos = helper.absolutePos(new BlockPos(5, 3, 5));
-        ((tfar.bensfintasticsharks.item.BfsMobBucketItem) ModItems.AMERICAN_LOBSTER_BUCKET)
-                .checkExtraContent(null, helper.getLevel(), bucket, releasePos);
-
-        var released = helper.getLevel().getEntitiesOfClass(
-                tfar.bensfintasticsharks.entity.AmericanLobsterEntity.class,
-                new net.minecraft.world.phys.AABB(releasePos).inflate(2.0D));
-        helper.assertTrue(released.size() == 1, "Releasing bucket must spawn exactly 1 lobster");
-        var out = released.get(0);
-        helper.assertTrue(out.getBfsVariantId() == 4, "Released lobster must keep Red variant (4), got " + out.getBfsVariantId());
-        helper.assertTrue(Math.abs(out.getBfsScale() - 1.18F) < 0.01F, "Released lobster must keep scale 1.18");
-        helper.assertTrue(out.hasCustomName() && "Pinchy".equals(out.getCustomName().getString()),
-                "Released lobster must preserve custom name");
-        helper.assertTrue(out.isPersistenceRequired(), "Bucketed lobster must be persistent");
-        out.discard();
-        helper.succeed();
+            // Simulate underwater ticking while dive oxygen reserve is empty:
+            // DiveOxygenManager must NOT reset airSupply back to 0 once it goes negative,
+            // so vanilla decrements airSupply down to -20 and deals drowning damage.
+            for (int i = 0; i < 10; i++) {
+                player.setAirSupply(player.getAirSupply() - 1);
+                DiveOxygenManager.tick(player);
+            }
+            helper.assertTrue(player.getAirSupply() == -10,
+                    "Empty dive oxygen must allow airSupply to decrement below 0 for drowning, got " + player.getAirSupply());
+            player.remove(Entity.RemovalReason.DISCARDED);
+            helper.succeed();
+        });
     }
 
     @GameTest(template = "empty", batch = "bfs_dive", timeoutTicks = 60)
-    public static void chumCalmsSharkAndShedToothEmbedsOnSeabed(GameTestHelper helper) {
+    public static void shedToothEmbedsWithVarietyAndRemovedBucketsAreDisabled(GameTestHelper helper) {
         prepareWater(helper);
         helper.setBlock(new BlockPos(3, 0, 3), Blocks.GRAVEL.defaultBlockState());
         var shark = tfar.bensfintasticsharks.init.ModEntityTypes.GREAT_WHITE_SHARK.create(helper.getLevel());
@@ -592,7 +583,7 @@ public final class BfsDiveGameTests {
         shark.setPos(sharkPos.getCenter());
         helper.getLevel().addFreshEntity(shark);
 
-        // 1. Shed shark tooth embeds cleanly into seabed gravel as zero-TPS waterlogged block
+        // 1. Shed shark tooth embeds cleanly into seabed gravel with pose + facing properties
         BlockPos placed = tfar.bensfintasticsharks.block.ShedSharkToothBlock.tryPlaceOnSeabed(
                 helper.getLevel(), sharkPos,
                 tfar.bensfintasticsharks.block.ShedSharkToothBlock.ToothSpecies.GREAT_WHITE,
@@ -602,8 +593,9 @@ public final class BfsDiveGameTests {
         helper.assertTrue(toothState.is(tfar.bensfintasticsharks.init.ModBlocks.SHED_SHARK_TOOTH)
                         && toothState.getValue(tfar.bensfintasticsharks.block.ShedSharkToothBlock.WATERLOGGED)
                         && toothState.getValue(tfar.bensfintasticsharks.block.ShedSharkToothBlock.SPECIES)
-                        == tfar.bensfintasticsharks.block.ShedSharkToothBlock.ToothSpecies.GREAT_WHITE,
-                "Embedded tooth must be waterlogged SHED_SHARK_TOOTH with GREAT_WHITE species");
+                        == tfar.bensfintasticsharks.block.ShedSharkToothBlock.ToothSpecies.GREAT_WHITE
+                        && toothState.getValue(tfar.bensfintasticsharks.block.ShedSharkToothBlock.POSE) != null,
+                "Embedded tooth must be waterlogged SHED_SHARK_TOOTH with GREAT_WHITE species and pose");
 
         // Right-click collects the exact Great White Tooth and restores water!
         Player collector = makePlayer(helper, new BlockPos(3, 2, 4));
@@ -614,19 +606,13 @@ public final class BfsDiveGameTests {
         helper.assertTrue(collector.getInventory().countItem(ModItems.GREAT_WHITE_SHARK_TOOTH) >= 1,
                 "Collecting shed tooth must give Great White Shark Tooth");
 
-        // 2. Chum scent feeds nearby shark and calms it for 45 seconds
-        tfar.bensfintasticsharks.entity.ChumScentRegistry.addScent(
-                helper.getLevel(), shark.position(), null,
-                tfar.bensfintasticsharks.entity.ChumScentRegistry.DEFAULT_DURATION_TICKS);
-        helper.runAfterDelay(15, () -> {
-            helper.assertTrue(shark.isChumSatiated() && shark.getChumSatiatedTicks() > 800,
-                    "Shark near chum scent must feed and enter 45s satiated calm state");
-            helper.assertTrue(!shark.canHuntTarget(collector),
-                    "Chum-satiated shark must ignore nearby divers");
-            shark.discard();
-            collector.remove(Entity.RemovalReason.DISCARDED);
-            helper.succeed();
-        });
+        // 2. Removed marine buckets & chum bucket remain disabled
+        helper.assertTrue(!tfar.bensfintasticsharks.item.BfsMobBucketItem.ENABLED
+                        && !tfar.bensfintasticsharks.item.ChumBucketItem.ENABLED,
+                "Temporary fish buckets and chum bucket must be disabled");
+        shark.discard();
+        collector.remove(Entity.RemovalReason.DISCARDED);
+        helper.succeed();
     }
 
     @GameTest(template = "empty", batch = "bfs_dive_matrix", timeoutTicks = 60)
@@ -848,7 +834,7 @@ public final class BfsDiveGameTests {
                     sawFirstEmpty = true;
                     helper.assertTrue(protectedTicks == DiveOxygenManager.MAX_RESERVE_TICKS,
                             "the first empty submerged tick must follow exactly 6000 protected ticks");
-                    helper.assertTrue(player.getAirSupply() == 0,
+                    helper.assertTrue(player.getAirSupply() <= 0,
                             "vanilla air must be empty on the first custom reserve empty tick");
                     stage = Stage.LEAVING;
                 }
@@ -864,7 +850,7 @@ public final class BfsDiveGameTests {
                 sawFirstEmpty = true;
                 helper.assertTrue(protectedTicks == DiveOxygenManager.MAX_RESERVE_TICKS,
                         "reserve must reach zero after exactly 6000 protected ticks");
-                helper.assertTrue(player.getAirSupply() == 0,
+                helper.assertTrue(player.getAirSupply() <= 0,
                         "vanilla air must be empty when the custom reserve reaches zero");
                 emptyTicks++;
                 stage = Stage.LEAVING;

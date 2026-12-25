@@ -85,9 +85,9 @@ class BfsVariantSelectionTest {
         assertEquals(ChatFormatting.RED, BfsSpawnEggItem.variantColor(4, lobster));
 
         assertEquals(BfsSpawnEggItem.TINT_DEFAULT, BfsSpawnEggItem.variantTint(0, greatWhite));
-        assertEquals(BfsSpawnEggItem.TINT_RARE, BfsSpawnEggItem.variantTint(3, greatWhite));
-        assertEquals(BfsSpawnEggItem.TINT_EASTER_EGG, BfsSpawnEggItem.variantTint(5, greatWhite));
-        assertEquals(BfsSpawnEggItem.TINT_RANDOM, BfsSpawnEggItem.variantTint(BfsSpawnEggItem.RANDOM_VARIANT, greatWhite));
+        assertEquals(BfsSpawnEggItem.TINT_DEFAULT, BfsSpawnEggItem.variantTint(3, greatWhite));
+        assertEquals(BfsSpawnEggItem.TINT_DEFAULT, BfsSpawnEggItem.variantTint(5, greatWhite));
+        assertEquals(BfsSpawnEggItem.TINT_DEFAULT, BfsSpawnEggItem.variantTint(BfsSpawnEggItem.RANDOM_VARIANT, greatWhite));
 
         assertEquals("Variant 6 / 7 (Specimen-8)", BfsSpawnEggItem.formatVariantLabel(5, 7, "Specimen-8", true));
         assertEquals("Variant 1/4", BfsSpawnEggItem.formatVariantLabel(0, 4, null, false));

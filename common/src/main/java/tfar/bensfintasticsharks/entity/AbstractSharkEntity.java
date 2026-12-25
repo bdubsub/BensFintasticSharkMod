@@ -43,6 +43,8 @@ public abstract class AbstractSharkEntity<T extends AbstractSharkEntity<T>> exte
     private boolean startedInitialCruise;
     private LivingEntity routeBlockedTarget;
     private int ticksWithoutViableRoute;
+    /** Consecutive ticks a shark has been horizontally blocked against terrain while chasing prey. */
+    private int chaseTerrainStuckTicks;
     private int biteCooldown;
     /**
      * Hunt cooldown countdown. While > 0, the shark will not scan for prey,
@@ -457,8 +459,9 @@ public abstract class AbstractSharkEntity<T extends AbstractSharkEntity<T>> exte
             }
         }
 
-        // Chum / bait feeding: sharks within 24 blocks swim to active bait clouds, eat, and enter 45s calm state.
-        if (this.getTarget() == null && this.isInWater() && chumSatiatedTicks <= 0
+        // Chum / bait feeding: disabled when ChumBucketItem.ENABLED is false.
+        if (tfar.bensfintasticsharks.item.ChumBucketItem.ENABLED
+                && this.getTarget() == null && this.isInWater() && chumSatiatedTicks <= 0
                 && (tickCount % 10) == (this.getId() & 0x7) % 10
                 && level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
             ChumScentRegistry.ChumScent scent = ChumScentRegistry.findNearestScent(
@@ -518,13 +521,45 @@ public abstract class AbstractSharkEntity<T extends AbstractSharkEntity<T>> exte
         if (tgt == null) {
             routeBlockedTarget = null;
             ticksWithoutViableRoute = 0;
+            chaseTerrainStuckTicks = 0;
         } else {
             double biteRange = biteRangeAgainst(tgt);
             inBiteRange = this.distanceToSqr(tgt) <= biteRange * biteRange;
             boolean blockedRoute = !inBiteRange
                     && this.getMoveControl() instanceof SharkSwimmingMoveControl moveControl
                     && "blocked".equals(moveControl.routeState());
-            if (blockedRoute) {
+            // Detect sharks wedged against shallow seafloor hills/blocks while chasing prey:
+            // if horizontally colliding in water, lift over the obstacle when water exists above;
+            // if still stuck for 2 seconds, disengage and steer toward deeper water.
+            boolean terrainBlocked = !inBiteRange && this.isInWater() && this.horizontalCollision;
+            if (terrainBlocked) {
+                chaseTerrainStuckTicks++;
+                BlockPos headAbove = blockPosition().above((int) Math.ceil(this.getBbHeight()));
+                boolean waterAbove = level().getFluidState(headAbove).is(net.minecraft.tags.FluidTags.WATER)
+                        || level().getFluidState(blockPosition().above()).is(net.minecraft.tags.FluidTags.WATER);
+                if (waterAbove) {
+                    Vec3 dm = this.getDeltaMovement();
+                    this.setDeltaMovement(dm.x, Math.max(dm.y, 0.14D), dm.z);
+                }
+                if (chaseTerrainStuckTicks >= 40) {
+                    this.setTarget(null);
+                    BrainUtils.clearMemory(getBrain(), MemoryModuleType.WALK_TARGET);
+                    setSharkState(SharkState.IDLE);
+                    Vec3 deepHint = findDeepwaterDirection();
+                    if (deepHint != null) {
+                        Vec3 retreat = position().add(deepHint.scale(10.0D)).add(0.0D, waterAbove ? 1.5D : 0.0D, 0.0D);
+                        BrainUtils.setMemory(getBrain(), MemoryModuleType.WALK_TARGET, new WalkTarget(retreat, 1.0F, 1));
+                    }
+                    chaseTerrainStuckTicks = 0;
+                    routeBlockedTarget = null;
+                    ticksWithoutViableRoute = 0;
+                    tgt = null;
+                    inBiteRange = false;
+                }
+            } else if (chaseTerrainStuckTicks > 0) {
+                chaseTerrainStuckTicks = Math.max(0, chaseTerrainStuckTicks - 2);
+            }
+            if (tgt != null && blockedRoute) {
                 if (routeBlockedTarget != tgt) {
                     routeBlockedTarget = tgt;
                     ticksWithoutViableRoute = 0;
@@ -550,6 +585,11 @@ public abstract class AbstractSharkEntity<T extends AbstractSharkEntity<T>> exte
                     // A short lead keeps the waypoint ahead of lateral prey without making
                     // erratic targets yank the path around. Four ticks is the refresh interval.
                     Vec3 chasePoint = targetCenter.add(tgt.getDeltaMovement().scale(2.0));
+                    // If currently pushing against a shallow seabed ridge, bias the waypoint upward
+                    // into open water so the shark crests the hill instead of grinding into blocks.
+                    if (chaseTerrainStuckTicks >= 4 && level().getFluidState(blockPosition().above()).is(net.minecraft.tags.FluidTags.WATER)) {
+                        chasePoint = chasePoint.add(0.0D, 1.5D, 0.0D);
+                    }
                     BrainUtils.setMemory(getBrain(), MemoryModuleType.WALK_TARGET,
                             new WalkTarget(chasePoint, params.aggroSpeedMult(), 1));
                 } else {
@@ -1098,18 +1138,21 @@ public abstract class AbstractSharkEntity<T extends AbstractSharkEntity<T>> exte
                 new WalkTarget(Vec3.atCenterOf(pos), params.aggroSpeedMult(), 2));
     }
 
-    /** Attempts to embed a naturally shed tooth into the seabed below this shark on bite impact (20% chance, 60s cooldown). */
+    /** Attempts to embed a naturally shed tooth into the seabed below this shark on bite impact (configurable chance & cooldown). */
     public boolean tryShedToothOnSeabed() {
+        if (!tfar.bensfintasticsharks.config.BfsRuntimeConfig.toothSheddingEnabled()) {
+            return false;
+        }
         if (toothShedCooldown > 0 || !(level() instanceof net.minecraft.server.level.ServerLevel serverLevel)) {
             return false;
         }
         var species = tfar.bensfintasticsharks.block.ShedSharkToothBlock.ToothSpecies.forEntityType(this.getType());
         if (species == null) return false;
-        if (getRandom().nextFloat() >= TOOTH_SHED_CHANCE) return false;
+        if (getRandom().nextFloat() >= tfar.bensfintasticsharks.config.BfsRuntimeConfig.toothSheddingChance()) return false;
         BlockPos placed = tfar.bensfintasticsharks.block.ShedSharkToothBlock.tryPlaceOnSeabed(
                 serverLevel, blockPosition(), species, getRandom());
         if (placed != null) {
-            toothShedCooldown = TOOTH_SHED_COOLDOWN_TICKS;
+            toothShedCooldown = tfar.bensfintasticsharks.config.BfsRuntimeConfig.toothSheddingCooldownTicks();
             return true;
         }
         return false;

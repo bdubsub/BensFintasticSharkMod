@@ -42,7 +42,9 @@ public final class ClientGoreEffects {
         boolean waterImpact = level.getFluidState(BlockPos.containing(impact.x(), impact.y(), impact.z()))
                 .is(FluidTags.WATER) || (target != null && target.isInWater());
         GoreImpactProfile profile = GoreImpactProfile.forKind(impact.kind(), impact.settings());
-        if (target != null) profile = profile.forTarget(target.getBbWidth(), target.getBbHeight());
+        if (target != null && BfsClientGoreConfig.scaleBloodByMobSize()) {
+            profile = profile.forTarget(target.getBbWidth(), target.getBbHeight());
+        }
         RandomSource random = level.random;
         GoreParticle.configure(new GoreParticle.Tuning(profile.particleScale(), profile.particleLifetime(),
                 profile.woundScale(), profile.woundLifetime(), profile.remainsScale(), profile.remainsLifetime(),

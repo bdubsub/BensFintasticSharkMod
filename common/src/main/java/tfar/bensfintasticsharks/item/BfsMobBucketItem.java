@@ -41,6 +41,9 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class BfsMobBucketItem extends BucketItem {
 
+    /** Disabled while custom bucket textures are pending; registry IDs stay save-safe. */
+    public static final boolean ENABLED = false;
+
     public static final String TAG_VARIANT = "BfsBucketVariant";
     public static final String TAG_SCALE = "BfsBucketScale";
     public static final String TAG_HEALTH = "BfsBucketHealth";
@@ -122,7 +125,17 @@ public class BfsMobBucketItem extends BucketItem {
     }
 
     @Override
+    public @NotNull net.minecraft.world.InteractionResultHolder<ItemStack> use(@NotNull Level level, @NotNull Player player,
+                                                                              @NotNull net.minecraft.world.InteractionHand hand) {
+        if (!ENABLED) {
+            return net.minecraft.world.InteractionResultHolder.pass(player.getItemInHand(hand));
+        }
+        return super.use(level, player, hand);
+    }
+
+    @Override
     public void checkExtraContent(@Nullable Player player, @NotNull Level level, @NotNull ItemStack stack, @NotNull BlockPos pos) {
+        if (!ENABLED) return;
         if (level instanceof ServerLevel serverLevel) {
             Entity spawned = this.entityType.spawn(serverLevel, stack, null, pos, MobSpawnType.BUCKET, true, false);
             if (spawned instanceof Mob mob) {

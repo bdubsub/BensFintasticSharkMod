@@ -21,12 +21,57 @@ public record GoreImpactProfile(int particleCount, float particleScale, int part
         };
     }
 
+    public enum SizeTier {
+        SMALL(0.30D, 0.25D, 0.50D, 0.50D),
+        MEDIUM(0.70D, 0.65D, 0.85D, 0.85D),
+        LARGE(1.00D, 1.00D, 1.10D, 1.10D),
+        HUGE(1.35D, 1.35D, 1.35D, 1.35D);
+
+        public final double countMultiplier;
+        public final double remainsCountMultiplier;
+        public final double scaleMultiplier;
+        public final double spreadMultiplier;
+
+        SizeTier(double countMultiplier, double remainsCountMultiplier,
+                 double scaleMultiplier, double spreadMultiplier) {
+            this.countMultiplier = countMultiplier;
+            this.remainsCountMultiplier = remainsCountMultiplier;
+            this.scaleMultiplier = scaleMultiplier;
+            this.spreadMultiplier = spreadMultiplier;
+        }
+    }
+
+    public static SizeTier sizeTierFor(float width, float height) {
+        if (!Float.isFinite(width) || !Float.isFinite(height) || width <= 0 || height <= 0) {
+            return SizeTier.MEDIUM;
+        }
+        double volume = width * (double) width * height;
+        if (volume < 0.45D) return SizeTier.SMALL;
+        if (volume < 2.5D) return SizeTier.MEDIUM;
+        if (volume < 12.0D) return SizeTier.LARGE;
+        return SizeTier.HUGE;
+    }
+
     public GoreImpactProfile forTarget(float width, float height) {
         double size = targetScale(width, height);
-        return new GoreImpactProfile(particleCount, (float) (particleScale * size), particleLifetime,
-                (float) (woundScale * size), woundLifetime, remainsCount,
-                (float) (remainsScale * size), remainsLifetime, mistCount,
-                mistSpreadRadius * size, mistSpeed * Math.sqrt(size));
+        SizeTier tier = sizeTierFor(width, height);
+        int scaledParticles = scaledCount(particleCount, tier.countMultiplier, MAX_PARTICLES);
+        int scaledRemains = scaledCount(remainsCount, tier.remainsCountMultiplier, MAX_PARTICLES);
+        int scaledMist = scaledCount(mistCount, tier.countMultiplier, MAX_PARTICLES);
+        double effectiveScale = size * tier.scaleMultiplier;
+        double effectiveSpread = size * tier.spreadMultiplier;
+        return new GoreImpactProfile(
+                scaledParticles,
+                (float) (particleScale * effectiveScale),
+                particleLifetime,
+                (float) (woundScale * effectiveScale),
+                woundLifetime,
+                scaledRemains,
+                (float) (remainsScale * effectiveScale),
+                remainsLifetime,
+                scaledMist,
+                mistSpreadRadius * effectiveSpread,
+                mistSpeed * Math.sqrt(effectiveSpread));
     }
 
     public static double targetScale(float width, float height) {

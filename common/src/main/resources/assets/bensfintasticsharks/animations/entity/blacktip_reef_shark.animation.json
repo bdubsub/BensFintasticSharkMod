@@ -664,7 +664,7 @@
 						"0.0": {
 							"post": [
 								0,
-								"-math.sin(q.anim_time*90-300)*15",
+								"-math.sin(query.anim_time*90-300)*15",
 								0
 							],
 							"lerp_mode": "catmullrom"

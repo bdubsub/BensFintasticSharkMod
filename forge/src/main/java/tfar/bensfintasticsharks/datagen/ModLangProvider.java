@@ -198,8 +198,10 @@ public class ModLangProvider extends LanguageProvider {
         // 0.16 — the icon item still showed the advancement's pre-rename title on /give.
         add("item.bensfintasticsharks.illegal_poaching", "Conservation Violation");
 
-        add("item.bensfintasticsharks.shark_codex", "Capitán Ben's Codex");
-        add("item.bensfintasticsharks.shark_codex.flavor", "A Compendium of Marine Wildlife");
+        add("item.bensfintasticsharks.shark_codex", "Capitán Ben's Codex (wip)");
+        add("item.bensfintasticsharks.shark_codex.flavor", "A Compendium of Marine Wildlife (wip)");
+        add("item.bensfintasticsharks.lost_manuscript", "Lost Manuscript (wip)");
+        add("item.bensfintasticsharks.megalodon_tooth", "\"Megalodon\" Tooth");
 
         // Legacy 1.0 flavor tooltips
         // Capitán Ben's quote — split across lines since item tooltips don't word-wrap.

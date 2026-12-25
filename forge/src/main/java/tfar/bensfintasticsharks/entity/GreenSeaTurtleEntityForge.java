@@ -29,13 +29,13 @@ public class GreenSeaTurtleEntityForge extends GreenSeaTurtleEntity implements G
     // accelerations could re-trigger GeckoLib and stall the animation.
     private boolean latchedMoving = false;
     private int movingStreak = 0;
-    private static final int STREAK_TICKS = 12;
+    private static final int STREAK_TICKS = 6;
 
     @Override
     public void tick() {
         super.tick();
         double sq = this.getDeltaMovement().horizontalDistanceSqr();
-        boolean inst = sq > 0.004;
+        boolean inst = sq > 0.0008;
         if (inst == latchedMoving) {
             movingStreak = 0;
         } else if (++movingStreak >= STREAK_TICKS) {

@@ -28,10 +28,9 @@ import java.util.function.Consumer;
 public class SharkCodexItem extends Item {
 
     /**
-     * Disabled until Capitán Ben authors the final codex pages.
-     * Flip to {@code true} to re-enable the book reader, creative tab entry, recipes, and advancements.
+     * Re-enabled as a (wip) preview item so players know the Codex is a planned feature.
      */
-    public static final boolean ENABLED = false;
+    public static final boolean ENABLED = true;
 
     /**
      * Set by the Forge client init to a function that opens the book reader.
@@ -62,6 +61,8 @@ public class SharkCodexItem extends Item {
         super.appendHoverText(stack, level, tooltip, flag);
         tooltip.add(Component.translatable("item.bensfintasticsharks.shark_codex.flavor")
                 .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+        tooltip.add(Component.literal("(wip) Planned feature — full Codex coming in a future update.")
+                .withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
     }
 
     private static Component page(String title, String body) {
@@ -74,10 +75,11 @@ public class SharkCodexItem extends Item {
     /** Pages baked into the codex. */
     public static final List<Component> PAGES = List.of(
             Component.empty()
-                    .append(Component.literal("Capitán Ben's Codex").withStyle(ChatFormatting.BOLD, ChatFormatting.DARK_BLUE))
+                    .append(Component.literal("Capitán Ben's Codex (wip)").withStyle(ChatFormatting.BOLD, ChatFormatting.DARK_BLUE))
                     .append(Component.literal("\n"))
                     .append(Component.literal("A Compendium of Marine Wildlife").withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.ITALIC))
                     .append(Component.literal("\n\n"))
+                    .append(Component.literal("(Work in progress — full Codex content is planned for a future update.)\n\n"))
                     .append(Component.literal("A field journal for the sharks of these seas. Find one species per page. Each entry covers its temperament, habitat, and the bare minimum you need to come home with your toes.")),
             page("Great White",
                     "Largest of the predatory sharks. Patrols cool open ocean. Curious enough to investigate a thrown bait, hostile enough to remember if you bleed. Disengages when targets leave the water for long. Treat as the apex of any reef."),

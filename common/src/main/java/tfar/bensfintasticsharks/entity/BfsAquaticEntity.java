@@ -334,7 +334,8 @@ public abstract class BfsAquaticEntity<T extends BfsAquaticEntity<T>> extends Sm
             @NotNull net.minecraft.world.entity.player.Player player,
             @NotNull net.minecraft.world.InteractionHand hand) {
         net.minecraft.world.item.ItemStack held = player.getItemInHand(hand);
-        if (held.is(net.minecraft.world.item.Items.WATER_BUCKET) && this.isAlive()) {
+        if (tfar.bensfintasticsharks.item.BfsMobBucketItem.ENABLED
+                && held.is(net.minecraft.world.item.Items.WATER_BUCKET) && this.isAlive()) {
             tfar.bensfintasticsharks.item.BfsMobBucketItem bucketItem =
                     tfar.bensfintasticsharks.item.BfsMobBucketItem.bucketFor(this.getType());
             if (bucketItem != null) {

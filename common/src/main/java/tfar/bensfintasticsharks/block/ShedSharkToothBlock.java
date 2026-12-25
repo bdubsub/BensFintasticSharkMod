@@ -55,6 +55,7 @@ public class ShedSharkToothBlock extends Block implements SimpleWaterloggedBlock
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     public static final EnumProperty<ToothSpecies> SPECIES = EnumProperty.create("species", ToothSpecies.class);
+    public static final EnumProperty<ToothPose> POSE = EnumProperty.create("pose", ToothPose.class);
 
     private static final VoxelShape SHAPE = Block.box(4.0D, 0.0D, 4.0D, 12.0D, 9.0D, 12.0D);
 
@@ -67,12 +68,13 @@ public class ShedSharkToothBlock extends Block implements SimpleWaterloggedBlock
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(FACING, Direction.NORTH)
                 .setValue(WATERLOGGED, true)
-                .setValue(SPECIES, ToothSpecies.GREAT_WHITE));
+                .setValue(SPECIES, ToothSpecies.GREAT_WHITE)
+                .setValue(POSE, ToothPose.ANGLED_LEFT));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, WATERLOGGED, SPECIES);
+        builder.add(FACING, WATERLOGGED, SPECIES, POSE);
     }
 
     @Override
@@ -135,7 +137,8 @@ public class ShedSharkToothBlock extends Block implements SimpleWaterloggedBlock
     @Nullable
     public static BlockPos tryPlaceOnSeabed(ServerLevel level, BlockPos origin, ToothSpecies species, RandomSource random) {
         if (species == null) return null;
-        for (int dy = 0; dy <= 16; dy++) {
+        int maxDepth = tfar.bensfintasticsharks.config.BfsRuntimeConfig.toothSheddingMaxDepth();
+        for (int dy = 0; dy <= maxDepth; dy++) {
             BlockPos candidate = origin.below(dy);
             if (candidate.getY() <= level.getMinBuildHeight() + 1) break;
             BlockState at = level.getBlockState(candidate);
@@ -154,9 +157,12 @@ public class ShedSharkToothBlock extends Block implements SimpleWaterloggedBlock
                 continue;
             }
             Direction facing = Direction.Plane.HORIZONTAL.getRandomDirection(random);
+            ToothPose[] poses = ToothPose.values();
+            ToothPose pose = poses[random.nextInt(poses.length)];
             BlockState placed = ModBlocks.SHED_SHARK_TOOTH.defaultBlockState()
                     .setValue(SPECIES, species)
                     .setValue(FACING, facing)
+                    .setValue(POSE, pose)
                     .setValue(WATERLOGGED, replaceableWater);
             if (level.setBlock(candidate, placed, UPDATE_ALL)) {
                 return candidate;
@@ -164,6 +170,24 @@ public class ShedSharkToothBlock extends Block implements SimpleWaterloggedBlock
             return null;
         }
         return null;
+    }
+
+    public enum ToothPose implements StringRepresentable {
+        ANGLED_LEFT("angled_left"),
+        ANGLED_RIGHT("angled_right"),
+        STEEP("steep"),
+        FLAT("flat");
+
+        private final String serializedName;
+
+        ToothPose(String serializedName) {
+            this.serializedName = serializedName;
+        }
+
+        @Override
+        public @NotNull String getSerializedName() {
+            return serializedName;
+        }
     }
 
     public enum ToothSpecies implements StringRepresentable {

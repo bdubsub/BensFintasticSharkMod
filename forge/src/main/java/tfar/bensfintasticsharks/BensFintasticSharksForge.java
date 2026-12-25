@@ -74,6 +74,16 @@ public class BensFintasticSharksForge {
         bus.addListener(this::attributes);
         bus.addListener(tfar.bensfintasticsharks.spawn.BfsSpawnPlacements::onSpawnPlacementRegister);
         bus.addListener(ModDatagen::start);
+        bus.addListener((net.minecraftforge.fml.event.config.ModConfigEvent.Loading e) -> {
+            if (e.getConfig().getSpec() == tfar.bensfintasticsharks.config.BfsConfig.SPEC) {
+                tfar.bensfintasticsharks.config.BfsConfig.syncToRuntime();
+            }
+        });
+        bus.addListener((net.minecraftforge.fml.event.config.ModConfigEvent.Reloading e) -> {
+            if (e.getConfig().getSpec() == tfar.bensfintasticsharks.config.BfsConfig.SPEC) {
+                tfar.bensfintasticsharks.config.BfsConfig.syncToRuntime();
+            }
+        });
         MinecraftForge.EVENT_BUS.addListener(this::playerTick);
         MinecraftForge.EVENT_BUS.addListener(this::onPlayerLoggedOut);
         MinecraftForge.EVENT_BUS.addListener(this::onPlayerChangedDimension);

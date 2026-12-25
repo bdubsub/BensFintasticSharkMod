@@ -149,13 +149,10 @@ public class BfsSpawnEggItem extends SpawnEggItem {
     }
 
     public static int variantTint(int variantId, VariantRarity[] rarities) {
-        return variantId == RANDOM_VARIANT ? TINT_RANDOM : variantRarity(variantId, rarities).tint();
+        return TINT_DEFAULT;
     }
 
     public static int itemTintColor(ItemStack stack) {
-        if (stack.getItem() instanceof BfsSpawnEggItem egg && egg.hasVariants()) {
-            return variantTint(egg.selectedVariant(stack), egg.variantRarities);
-        }
         return TINT_DEFAULT;
     }
 

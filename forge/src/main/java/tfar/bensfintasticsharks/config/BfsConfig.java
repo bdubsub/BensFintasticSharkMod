@@ -125,6 +125,14 @@ public class BfsConfig {
 
         public final ForgeConfigSpec.IntValue captainBenHatChestWeight;
 
+        public final ForgeConfigSpec.BooleanValue toothSheddingEnabled;
+        public final ForgeConfigSpec.DoubleValue toothSheddingChance;
+        public final ForgeConfigSpec.IntValue toothSheddingCooldownTicks;
+        public final ForgeConfigSpec.IntValue toothSheddingMaxDepth;
+
+        public final ForgeConfigSpec.BooleanValue zippyThunderSoundEnabled;
+        public final ForgeConfigSpec.DoubleValue zippyThunderVolume;
+
         Common(ForgeConfigSpec.Builder b) {
             b.comment("Spawn caps. See class-level Javadoc for an explanation of how caps work.")
                     .push("spawning");
@@ -310,6 +318,40 @@ public class BfsConfig {
             captainBenHatChestWeight = b.comment("Out of 100. Higher = more common in buried treasure / shipwrecks.")
                     .defineInRange("captain_ben_hat_chest_weight", 5, 0, 100);
             b.pop();
+
+            b.comment("Natural shark tooth shedding onto the seabed when sharks bite prey.")
+                    .push("tooth_shedding");
+            toothSheddingEnabled = b.comment("Allow sharks to naturally shed teeth onto the ocean floor on bite impact.")
+                    .define("enabled", true);
+            toothSheddingChance = b.comment("Probability (0.0 to 1.0) per bite that a shark sheds a tooth onto the seabed.")
+                    .defineInRange("chance", 0.20, 0.0, 1.0);
+            toothSheddingCooldownTicks = b.comment("Minimum ticks between natural tooth sheds for an individual shark (1200 = 60s).")
+                    .defineInRange("cooldown_ticks", 1200, 20, 72000);
+            toothSheddingMaxDepth = b.comment("Maximum blocks downward from the shark to search for a solid seabed block.")
+                    .defineInRange("max_depth", 16, 1, 64);
+            b.pop();
+
+            b.comment("Audio/easter-egg effects.")
+                    .push("audio");
+            zippyThunderSoundEnabled = b.comment("Play a thunder/lightning sound effect when the Zippy Thresher Shark variant attacks.")
+                    .define("zippy_thunder_sound_enabled", true);
+            zippyThunderVolume = b.comment("Volume multiplier for Zippy's attack thunder sound.")
+                    .defineInRange("zippy_thunder_volume", 1.2, 0.0, 4.0);
+            b.pop();
         }
+    }
+
+    public static void syncToRuntime() {
+        if (!SPEC.isLoaded()) return;
+        BfsRuntimeConfig.updateToothShedding(
+                COMMON.toothSheddingEnabled.get(),
+                COMMON.toothSheddingChance.get(),
+                COMMON.toothSheddingCooldownTicks.get(),
+                COMMON.toothSheddingMaxDepth.get()
+        );
+        BfsRuntimeConfig.updateZippyThunder(
+                COMMON.zippyThunderSoundEnabled.get(),
+                COMMON.zippyThunderVolume.get()
+        );
     }
 }

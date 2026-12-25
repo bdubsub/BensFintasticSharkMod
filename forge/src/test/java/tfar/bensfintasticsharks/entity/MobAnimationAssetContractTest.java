@@ -159,7 +159,38 @@ class MobAnimationAssetContractTest {
     }
 
     @Test
-    void codexRemainsDisabledUntilWritten() {
-        assertFalse(SharkCodexItem.ENABLED);
+    void maleOrcaDorsalFinPivotSitsAtFinBase() throws IOException {
+        Path path = assetsRoot().resolve("geo/entity/orca.geo.json");
+        JsonObject root = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
+        JsonObject geo = root.getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject();
+        Double pivotY = null;
+        for (JsonElement element : geo.getAsJsonArray("bones")) {
+            JsonObject bone = element.getAsJsonObject();
+            if ("DorsalFin".equals(bone.get("name").getAsString())) {
+                pivotY = bone.getAsJsonArray("pivot").get(1).getAsDouble();
+                break;
+            }
+        }
+        assertTrue(pivotY != null && pivotY >= 30.0 && pivotY <= 35.0,
+                "Male Orca DorsalFin pivot Y must sit at fin base (~32), found: " + pivotY);
+    }
+
+    @Test
+    void entityAnimationsNeverUseBedrockQShortHand() throws IOException {
+        Path animDir = assetsRoot().resolve("animations/entity");
+        try (var stream = Files.list(animDir)) {
+            for (Path file : stream.filter(p -> p.getFileName().toString().endsWith(".animation.json")).toList()) {
+                String content = Files.readString(file);
+                assertFalse(content.contains("q.anim_time"),
+                        file.getFileName() + " must use GeckoLib query.anim_time instead of Bedrock q.anim_time");
+            }
+        }
+    }
+
+    @Test
+    void codexIsReenabledAsWipAndTemporaryBucketsAreDisabled() {
+        assertTrue(SharkCodexItem.ENABLED);
+        assertFalse(tfar.bensfintasticsharks.item.BfsMobBucketItem.ENABLED);
+        assertFalse(tfar.bensfintasticsharks.item.ChumBucketItem.ENABLED);
     }
 }

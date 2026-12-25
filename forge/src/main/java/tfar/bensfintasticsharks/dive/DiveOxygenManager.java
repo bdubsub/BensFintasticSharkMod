@@ -81,9 +81,15 @@ public final class DiveOxygenManager {
                     writeReserve(data, reserve);
                     consumed = true;
                     transition = reserve == 0 ? "reserve_empty" : "consumed";
-                    player.setAirSupply(reserve > 0 ? player.getMaxAirSupply() : 0);
+                    if (reserve > 0) {
+                        player.setAirSupply(player.getMaxAirSupply());
+                    } else if (player.getAirSupply() > 0) {
+                        player.setAirSupply(0);
+                    }
                 } else if (reserve == 0) {
-                    player.setAirSupply(0);
+                    if (player.getAirSupply() > 0) {
+                        player.setAirSupply(0);
+                    }
                     transition = "empty";
                 } else {
                     player.setAirSupply(player.getMaxAirSupply());

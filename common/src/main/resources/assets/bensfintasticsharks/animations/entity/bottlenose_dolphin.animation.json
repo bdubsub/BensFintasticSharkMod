@@ -2641,7 +2641,7 @@
 					"rotation": {
 						"vector": [
 							0,
-							"10-math.sin(q.anim_time*90-60)*1",
+							"10-math.sin(query.anim_time*90-60)*1",
 							0
 						]
 					}
@@ -2713,7 +2713,7 @@
 					"rotation": {
 						"vector": [
 							0,
-							"-12.5-math.sin(q.anim_time*90)*1",
+							"-12.5-math.sin(query.anim_time*90)*1",
 							0
 						]
 					}
@@ -2722,7 +2722,7 @@
 					"rotation": {
 						"vector": [
 							0,
-							"-7.5-math.sin(q.anim_time*90-60)*1",
+							"-7.5-math.sin(query.anim_time*90-60)*1",
 							0
 						]
 					}
@@ -2730,7 +2730,7 @@
 				"mouth": {
 					"rotation": {
 						"vector": [
-							"2.5-math.sin(q.anim_time*90)*2",
+							"2.5-math.sin(query.anim_time*90)*2",
 							0,
 							0
 						]

@@ -36,18 +36,26 @@ class GoreImpactProfileTest {
     }
 
     @Test
-    void victimsScaleBloodSizeAndSpreadWithoutChangingHitIntensity() {
-        GoreImpactProfile base = GoreImpactProfile.forKind(GoreImpactKind.THRASH_RELEASE, DEFAULTS);
+    void victimsScaleBloodSizeCountsAndSpreadByMobSize() {
+        GoreImpactProfile base = GoreImpactProfile.forKind(GoreImpactKind.FATAL, DEFAULTS);
         GoreImpactProfile salmon = base.forTarget(0.7F, 0.4F);
         GoreImpactProfile player = base.forTarget(0.6F, 1.8F);
         GoreImpactProfile largeMob = base.forTarget(2.0F, 2.0F);
+        GoreImpactProfile hugeMob = base.forTarget(3.5F, 2.0F);
+        assertEquals(GoreImpactProfile.SizeTier.SMALL, GoreImpactProfile.sizeTierFor(0.7F, 0.4F));
+        assertEquals(GoreImpactProfile.SizeTier.MEDIUM, GoreImpactProfile.sizeTierFor(0.6F, 1.8F));
+        assertEquals(GoreImpactProfile.SizeTier.LARGE, GoreImpactProfile.sizeTierFor(2.0F, 2.0F));
+        assertEquals(GoreImpactProfile.SizeTier.HUGE, GoreImpactProfile.sizeTierFor(3.5F, 2.0F));
         assertTrue(salmon.particleScale() < player.particleScale());
         assertTrue(player.particleScale() < largeMob.particleScale());
+        assertTrue(salmon.particleCount() < player.particleCount());
+        assertTrue(player.particleCount() < largeMob.particleCount());
+        assertTrue(largeMob.particleCount() < hugeMob.particleCount());
+        assertTrue(salmon.remainsCount() < player.remainsCount());
+        assertTrue(player.remainsCount() < largeMob.remainsCount());
         assertTrue(salmon.mistSpreadRadius() < player.mistSpreadRadius());
         assertTrue(salmon.remainsScale() < player.remainsScale());
-        assertEquals(base.particleCount(), salmon.particleCount());
         assertEquals(base.particleLifetime(), salmon.particleLifetime());
-        assertEquals(base.particleScale(), player.particleScale(), 0.00001F);
         assertEquals(1.0D, GoreImpactProfile.targetScale(Float.NaN, 1));
         assertEquals(1.0D, GoreImpactProfile.targetScale(0, 1));
         assertEquals(0.15D, GoreImpactProfile.targetScale(0.001F, 0.001F));

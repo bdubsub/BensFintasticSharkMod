@@ -99,7 +99,10 @@ public class AtlanticSalmonEntity extends Salmon {
 
     @Override
     public @NotNull net.minecraft.world.item.ItemStack getBucketItemStack() {
-        return new net.minecraft.world.item.ItemStack(tfar.bensfintasticsharks.init.ModItems.ATLANTIC_SALMON_BUCKET);
+        return new net.minecraft.world.item.ItemStack(
+                tfar.bensfintasticsharks.item.BfsMobBucketItem.ENABLED
+                        ? tfar.bensfintasticsharks.init.ModItems.ATLANTIC_SALMON_BUCKET
+                        : net.minecraft.world.item.Items.SALMON_BUCKET);
     }
 
     @Override

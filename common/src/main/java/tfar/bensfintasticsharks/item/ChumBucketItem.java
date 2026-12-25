@@ -31,6 +31,9 @@ import java.util.List;
  */
 public class ChumBucketItem extends Item {
 
+    /** Disabled while custom chum bucket texture and rework are pending; registry ID stays save-safe. */
+    public static final boolean ENABLED = false;
+
     public ChumBucketItem(Properties properties) {
         super(properties);
     }
@@ -38,6 +41,9 @@ public class ChumBucketItem extends Item {
     @Override
     public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level level, @NotNull Player player, @NotNull InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        if (!ENABLED) {
+            return InteractionResultHolder.pass(stack);
+        }
         BlockHitResult hit = getPlayerPOVHitResult(level, player, ClipContext.Fluid.SOURCE_ONLY);
         boolean aimingWater = hit.getType() == HitResult.Type.BLOCK
                 && level.getFluidState(hit.getBlockPos()).is(FluidTags.WATER);

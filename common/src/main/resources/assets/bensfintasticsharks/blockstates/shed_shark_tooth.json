@@ -1,99 +1,387 @@
 {
   "variants": {
-    "facing=north,species=great_white": {
+    "facing=north,pose=angled_left,species=great_white": {
       "model": "bensfintasticsharks:block/shed_tooth_great_white",
       "y": 0
     },
-    "facing=east,species=great_white": {
+    "facing=east,pose=angled_left,species=great_white": {
       "model": "bensfintasticsharks:block/shed_tooth_great_white",
       "y": 90
     },
-    "facing=south,species=great_white": {
+    "facing=south,pose=angled_left,species=great_white": {
       "model": "bensfintasticsharks:block/shed_tooth_great_white",
       "y": 180
     },
-    "facing=west,species=great_white": {
+    "facing=west,pose=angled_left,species=great_white": {
       "model": "bensfintasticsharks:block/shed_tooth_great_white",
       "y": 270
     },
-    "facing=north,species=great_hammerhead": {
+    "facing=north,pose=angled_right,species=great_white": {
+      "model": "bensfintasticsharks:block/shed_tooth_great_white_right",
+      "y": 0
+    },
+    "facing=east,pose=angled_right,species=great_white": {
+      "model": "bensfintasticsharks:block/shed_tooth_great_white_right",
+      "y": 90
+    },
+    "facing=south,pose=angled_right,species=great_white": {
+      "model": "bensfintasticsharks:block/shed_tooth_great_white_right",
+      "y": 180
+    },
+    "facing=west,pose=angled_right,species=great_white": {
+      "model": "bensfintasticsharks:block/shed_tooth_great_white_right",
+      "y": 270
+    },
+    "facing=north,pose=steep,species=great_white": {
+      "model": "bensfintasticsharks:block/shed_tooth_great_white_steep",
+      "y": 0
+    },
+    "facing=east,pose=steep,species=great_white": {
+      "model": "bensfintasticsharks:block/shed_tooth_great_white_steep",
+      "y": 90
+    },
+    "facing=south,pose=steep,species=great_white": {
+      "model": "bensfintasticsharks:block/shed_tooth_great_white_steep",
+      "y": 180
+    },
+    "facing=west,pose=steep,species=great_white": {
+      "model": "bensfintasticsharks:block/shed_tooth_great_white_steep",
+      "y": 270
+    },
+    "facing=north,pose=flat,species=great_white": {
+      "model": "bensfintasticsharks:block/shed_tooth_great_white_flat",
+      "y": 0
+    },
+    "facing=east,pose=flat,species=great_white": {
+      "model": "bensfintasticsharks:block/shed_tooth_great_white_flat",
+      "y": 90
+    },
+    "facing=south,pose=flat,species=great_white": {
+      "model": "bensfintasticsharks:block/shed_tooth_great_white_flat",
+      "y": 180
+    },
+    "facing=west,pose=flat,species=great_white": {
+      "model": "bensfintasticsharks:block/shed_tooth_great_white_flat",
+      "y": 270
+    },
+    "facing=north,pose=angled_left,species=great_hammerhead": {
       "model": "bensfintasticsharks:block/shed_tooth_great_hammerhead",
       "y": 0
     },
-    "facing=east,species=great_hammerhead": {
+    "facing=east,pose=angled_left,species=great_hammerhead": {
       "model": "bensfintasticsharks:block/shed_tooth_great_hammerhead",
       "y": 90
     },
-    "facing=south,species=great_hammerhead": {
+    "facing=south,pose=angled_left,species=great_hammerhead": {
       "model": "bensfintasticsharks:block/shed_tooth_great_hammerhead",
       "y": 180
     },
-    "facing=west,species=great_hammerhead": {
+    "facing=west,pose=angled_left,species=great_hammerhead": {
       "model": "bensfintasticsharks:block/shed_tooth_great_hammerhead",
       "y": 270
     },
-    "facing=north,species=common_thresher": {
+    "facing=north,pose=angled_right,species=great_hammerhead": {
+      "model": "bensfintasticsharks:block/shed_tooth_great_hammerhead_right",
+      "y": 0
+    },
+    "facing=east,pose=angled_right,species=great_hammerhead": {
+      "model": "bensfintasticsharks:block/shed_tooth_great_hammerhead_right",
+      "y": 90
+    },
+    "facing=south,pose=angled_right,species=great_hammerhead": {
+      "model": "bensfintasticsharks:block/shed_tooth_great_hammerhead_right",
+      "y": 180
+    },
+    "facing=west,pose=angled_right,species=great_hammerhead": {
+      "model": "bensfintasticsharks:block/shed_tooth_great_hammerhead_right",
+      "y": 270
+    },
+    "facing=north,pose=steep,species=great_hammerhead": {
+      "model": "bensfintasticsharks:block/shed_tooth_great_hammerhead_steep",
+      "y": 0
+    },
+    "facing=east,pose=steep,species=great_hammerhead": {
+      "model": "bensfintasticsharks:block/shed_tooth_great_hammerhead_steep",
+      "y": 90
+    },
+    "facing=south,pose=steep,species=great_hammerhead": {
+      "model": "bensfintasticsharks:block/shed_tooth_great_hammerhead_steep",
+      "y": 180
+    },
+    "facing=west,pose=steep,species=great_hammerhead": {
+      "model": "bensfintasticsharks:block/shed_tooth_great_hammerhead_steep",
+      "y": 270
+    },
+    "facing=north,pose=flat,species=great_hammerhead": {
+      "model": "bensfintasticsharks:block/shed_tooth_great_hammerhead_flat",
+      "y": 0
+    },
+    "facing=east,pose=flat,species=great_hammerhead": {
+      "model": "bensfintasticsharks:block/shed_tooth_great_hammerhead_flat",
+      "y": 90
+    },
+    "facing=south,pose=flat,species=great_hammerhead": {
+      "model": "bensfintasticsharks:block/shed_tooth_great_hammerhead_flat",
+      "y": 180
+    },
+    "facing=west,pose=flat,species=great_hammerhead": {
+      "model": "bensfintasticsharks:block/shed_tooth_great_hammerhead_flat",
+      "y": 270
+    },
+    "facing=north,pose=angled_left,species=common_thresher": {
       "model": "bensfintasticsharks:block/shed_tooth_common_thresher",
       "y": 0
     },
-    "facing=east,species=common_thresher": {
+    "facing=east,pose=angled_left,species=common_thresher": {
       "model": "bensfintasticsharks:block/shed_tooth_common_thresher",
       "y": 90
     },
-    "facing=south,species=common_thresher": {
+    "facing=south,pose=angled_left,species=common_thresher": {
       "model": "bensfintasticsharks:block/shed_tooth_common_thresher",
       "y": 180
     },
-    "facing=west,species=common_thresher": {
+    "facing=west,pose=angled_left,species=common_thresher": {
       "model": "bensfintasticsharks:block/shed_tooth_common_thresher",
       "y": 270
     },
-    "facing=north,species=tiger": {
+    "facing=north,pose=angled_right,species=common_thresher": {
+      "model": "bensfintasticsharks:block/shed_tooth_common_thresher_right",
+      "y": 0
+    },
+    "facing=east,pose=angled_right,species=common_thresher": {
+      "model": "bensfintasticsharks:block/shed_tooth_common_thresher_right",
+      "y": 90
+    },
+    "facing=south,pose=angled_right,species=common_thresher": {
+      "model": "bensfintasticsharks:block/shed_tooth_common_thresher_right",
+      "y": 180
+    },
+    "facing=west,pose=angled_right,species=common_thresher": {
+      "model": "bensfintasticsharks:block/shed_tooth_common_thresher_right",
+      "y": 270
+    },
+    "facing=north,pose=steep,species=common_thresher": {
+      "model": "bensfintasticsharks:block/shed_tooth_common_thresher_steep",
+      "y": 0
+    },
+    "facing=east,pose=steep,species=common_thresher": {
+      "model": "bensfintasticsharks:block/shed_tooth_common_thresher_steep",
+      "y": 90
+    },
+    "facing=south,pose=steep,species=common_thresher": {
+      "model": "bensfintasticsharks:block/shed_tooth_common_thresher_steep",
+      "y": 180
+    },
+    "facing=west,pose=steep,species=common_thresher": {
+      "model": "bensfintasticsharks:block/shed_tooth_common_thresher_steep",
+      "y": 270
+    },
+    "facing=north,pose=flat,species=common_thresher": {
+      "model": "bensfintasticsharks:block/shed_tooth_common_thresher_flat",
+      "y": 0
+    },
+    "facing=east,pose=flat,species=common_thresher": {
+      "model": "bensfintasticsharks:block/shed_tooth_common_thresher_flat",
+      "y": 90
+    },
+    "facing=south,pose=flat,species=common_thresher": {
+      "model": "bensfintasticsharks:block/shed_tooth_common_thresher_flat",
+      "y": 180
+    },
+    "facing=west,pose=flat,species=common_thresher": {
+      "model": "bensfintasticsharks:block/shed_tooth_common_thresher_flat",
+      "y": 270
+    },
+    "facing=north,pose=angled_left,species=tiger": {
       "model": "bensfintasticsharks:block/shed_tooth_tiger",
       "y": 0
     },
-    "facing=east,species=tiger": {
+    "facing=east,pose=angled_left,species=tiger": {
       "model": "bensfintasticsharks:block/shed_tooth_tiger",
       "y": 90
     },
-    "facing=south,species=tiger": {
+    "facing=south,pose=angled_left,species=tiger": {
       "model": "bensfintasticsharks:block/shed_tooth_tiger",
       "y": 180
     },
-    "facing=west,species=tiger": {
+    "facing=west,pose=angled_left,species=tiger": {
       "model": "bensfintasticsharks:block/shed_tooth_tiger",
       "y": 270
     },
-    "facing=north,species=shortfin_mako": {
+    "facing=north,pose=angled_right,species=tiger": {
+      "model": "bensfintasticsharks:block/shed_tooth_tiger_right",
+      "y": 0
+    },
+    "facing=east,pose=angled_right,species=tiger": {
+      "model": "bensfintasticsharks:block/shed_tooth_tiger_right",
+      "y": 90
+    },
+    "facing=south,pose=angled_right,species=tiger": {
+      "model": "bensfintasticsharks:block/shed_tooth_tiger_right",
+      "y": 180
+    },
+    "facing=west,pose=angled_right,species=tiger": {
+      "model": "bensfintasticsharks:block/shed_tooth_tiger_right",
+      "y": 270
+    },
+    "facing=north,pose=steep,species=tiger": {
+      "model": "bensfintasticsharks:block/shed_tooth_tiger_steep",
+      "y": 0
+    },
+    "facing=east,pose=steep,species=tiger": {
+      "model": "bensfintasticsharks:block/shed_tooth_tiger_steep",
+      "y": 90
+    },
+    "facing=south,pose=steep,species=tiger": {
+      "model": "bensfintasticsharks:block/shed_tooth_tiger_steep",
+      "y": 180
+    },
+    "facing=west,pose=steep,species=tiger": {
+      "model": "bensfintasticsharks:block/shed_tooth_tiger_steep",
+      "y": 270
+    },
+    "facing=north,pose=flat,species=tiger": {
+      "model": "bensfintasticsharks:block/shed_tooth_tiger_flat",
+      "y": 0
+    },
+    "facing=east,pose=flat,species=tiger": {
+      "model": "bensfintasticsharks:block/shed_tooth_tiger_flat",
+      "y": 90
+    },
+    "facing=south,pose=flat,species=tiger": {
+      "model": "bensfintasticsharks:block/shed_tooth_tiger_flat",
+      "y": 180
+    },
+    "facing=west,pose=flat,species=tiger": {
+      "model": "bensfintasticsharks:block/shed_tooth_tiger_flat",
+      "y": 270
+    },
+    "facing=north,pose=angled_left,species=shortfin_mako": {
       "model": "bensfintasticsharks:block/shed_tooth_shortfin_mako",
       "y": 0
     },
-    "facing=east,species=shortfin_mako": {
+    "facing=east,pose=angled_left,species=shortfin_mako": {
       "model": "bensfintasticsharks:block/shed_tooth_shortfin_mako",
       "y": 90
     },
-    "facing=south,species=shortfin_mako": {
+    "facing=south,pose=angled_left,species=shortfin_mako": {
       "model": "bensfintasticsharks:block/shed_tooth_shortfin_mako",
       "y": 180
     },
-    "facing=west,species=shortfin_mako": {
+    "facing=west,pose=angled_left,species=shortfin_mako": {
       "model": "bensfintasticsharks:block/shed_tooth_shortfin_mako",
       "y": 270
     },
-    "facing=north,species=oceanic_whitetip": {
+    "facing=north,pose=angled_right,species=shortfin_mako": {
+      "model": "bensfintasticsharks:block/shed_tooth_shortfin_mako_right",
+      "y": 0
+    },
+    "facing=east,pose=angled_right,species=shortfin_mako": {
+      "model": "bensfintasticsharks:block/shed_tooth_shortfin_mako_right",
+      "y": 90
+    },
+    "facing=south,pose=angled_right,species=shortfin_mako": {
+      "model": "bensfintasticsharks:block/shed_tooth_shortfin_mako_right",
+      "y": 180
+    },
+    "facing=west,pose=angled_right,species=shortfin_mako": {
+      "model": "bensfintasticsharks:block/shed_tooth_shortfin_mako_right",
+      "y": 270
+    },
+    "facing=north,pose=steep,species=shortfin_mako": {
+      "model": "bensfintasticsharks:block/shed_tooth_shortfin_mako_steep",
+      "y": 0
+    },
+    "facing=east,pose=steep,species=shortfin_mako": {
+      "model": "bensfintasticsharks:block/shed_tooth_shortfin_mako_steep",
+      "y": 90
+    },
+    "facing=south,pose=steep,species=shortfin_mako": {
+      "model": "bensfintasticsharks:block/shed_tooth_shortfin_mako_steep",
+      "y": 180
+    },
+    "facing=west,pose=steep,species=shortfin_mako": {
+      "model": "bensfintasticsharks:block/shed_tooth_shortfin_mako_steep",
+      "y": 270
+    },
+    "facing=north,pose=flat,species=shortfin_mako": {
+      "model": "bensfintasticsharks:block/shed_tooth_shortfin_mako_flat",
+      "y": 0
+    },
+    "facing=east,pose=flat,species=shortfin_mako": {
+      "model": "bensfintasticsharks:block/shed_tooth_shortfin_mako_flat",
+      "y": 90
+    },
+    "facing=south,pose=flat,species=shortfin_mako": {
+      "model": "bensfintasticsharks:block/shed_tooth_shortfin_mako_flat",
+      "y": 180
+    },
+    "facing=west,pose=flat,species=shortfin_mako": {
+      "model": "bensfintasticsharks:block/shed_tooth_shortfin_mako_flat",
+      "y": 270
+    },
+    "facing=north,pose=angled_left,species=oceanic_whitetip": {
       "model": "bensfintasticsharks:block/shed_tooth_oceanic_whitetip",
       "y": 0
     },
-    "facing=east,species=oceanic_whitetip": {
+    "facing=east,pose=angled_left,species=oceanic_whitetip": {
       "model": "bensfintasticsharks:block/shed_tooth_oceanic_whitetip",
       "y": 90
     },
-    "facing=south,species=oceanic_whitetip": {
+    "facing=south,pose=angled_left,species=oceanic_whitetip": {
       "model": "bensfintasticsharks:block/shed_tooth_oceanic_whitetip",
       "y": 180
     },
-    "facing=west,species=oceanic_whitetip": {
+    "facing=west,pose=angled_left,species=oceanic_whitetip": {
       "model": "bensfintasticsharks:block/shed_tooth_oceanic_whitetip",
+      "y": 270
+    },
+    "facing=north,pose=angled_right,species=oceanic_whitetip": {
+      "model": "bensfintasticsharks:block/shed_tooth_oceanic_whitetip_right",
+      "y": 0
+    },
+    "facing=east,pose=angled_right,species=oceanic_whitetip": {
+      "model": "bensfintasticsharks:block/shed_tooth_oceanic_whitetip_right",
+      "y": 90
+    },
+    "facing=south,pose=angled_right,species=oceanic_whitetip": {
+      "model": "bensfintasticsharks:block/shed_tooth_oceanic_whitetip_right",
+      "y": 180
+    },
+    "facing=west,pose=angled_right,species=oceanic_whitetip": {
+      "model": "bensfintasticsharks:block/shed_tooth_oceanic_whitetip_right",
+      "y": 270
+    },
+    "facing=north,pose=steep,species=oceanic_whitetip": {
+      "model": "bensfintasticsharks:block/shed_tooth_oceanic_whitetip_steep",
+      "y": 0
+    },
+    "facing=east,pose=steep,species=oceanic_whitetip": {
+      "model": "bensfintasticsharks:block/shed_tooth_oceanic_whitetip_steep",
+      "y": 90
+    },
+    "facing=south,pose=steep,species=oceanic_whitetip": {
+      "model": "bensfintasticsharks:block/shed_tooth_oceanic_whitetip_steep",
+      "y": 180
+    },
+    "facing=west,pose=steep,species=oceanic_whitetip": {
+      "model": "bensfintasticsharks:block/shed_tooth_oceanic_whitetip_steep",
+      "y": 270
+    },
+    "facing=north,pose=flat,species=oceanic_whitetip": {
+      "model": "bensfintasticsharks:block/shed_tooth_oceanic_whitetip_flat",
+      "y": 0
+    },
+    "facing=east,pose=flat,species=oceanic_whitetip": {
+      "model": "bensfintasticsharks:block/shed_tooth_oceanic_whitetip_flat",
+      "y": 90
+    },
+    "facing=south,pose=flat,species=oceanic_whitetip": {
+      "model": "bensfintasticsharks:block/shed_tooth_oceanic_whitetip_flat",
+      "y": 180
+    },
+    "facing=west,pose=flat,species=oceanic_whitetip": {
+      "model": "bensfintasticsharks:block/shed_tooth_oceanic_whitetip_flat",
       "y": 270
     }
   }
