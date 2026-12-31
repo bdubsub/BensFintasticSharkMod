@@ -226,13 +226,48 @@ public final class GreatWhiteBoatInterest {
         Vec3 behind = behindTarget(boatPosition, direction, offset, shark.getY());
         int blockX = net.minecraft.util.Mth.floor(behind.x);
         int blockZ = net.minecraft.util.Mth.floor(behind.z);
-        int surfaceHeight = level.getHeight(Heightmap.Types.WORLD_SURFACE, blockX, blockZ);
-        net.minecraft.core.BlockPos surfaceBlock = new net.minecraft.core.BlockPos(blockX, surfaceHeight - 1, blockZ);
-        var surfaceFluid = level.getFluidState(surfaceBlock);
-        if (!surfaceFluid.is(FluidTags.WATER)) return behind;
+        net.minecraft.core.BlockPos surfaceBlock = findLocalWaterSurfaceBlock(
+                level, blockX, net.minecraft.util.Mth.floor(shark.getY()),
+                net.minecraft.util.Mth.floor(boatPosition.y), blockZ);
+        if (surfaceBlock == null) return behind;
 
+        var surfaceFluid = level.getFluidState(surfaceBlock);
         double waterSurface = surfaceBlock.getY() + surfaceFluid.getHeight(level, surfaceBlock);
         return new Vec3(behind.x, finFollowY(waterSurface, shark.getBbHeight()), behind.z);
+    }
+
+    private static net.minecraft.core.BlockPos findLocalWaterSurfaceBlock(
+            ServerLevel level, int blockX, int sharkBlockY, int boatBlockY, int blockZ) {
+        int minY = Math.max(level.getMinBuildHeight(), Math.min(sharkBlockY, boatBlockY) - 2);
+        int maxSeedY = Math.min(level.getMaxBuildHeight() - 1, Math.max(sharkBlockY, boatBlockY) + 2);
+        net.minecraft.core.BlockPos seed = null;
+        for (int y = maxSeedY; y >= minY; y--) {
+            net.minecraft.core.BlockPos candidate = new net.minecraft.core.BlockPos(blockX, y, blockZ);
+            if (level.getFluidState(candidate).is(FluidTags.WATER)) {
+                seed = candidate;
+                break;
+            }
+        }
+        if (seed == null) {
+            int surfaceHeight = level.getHeight(Heightmap.Types.WORLD_SURFACE, blockX, blockZ);
+            net.minecraft.core.BlockPos fallback = new net.minecraft.core.BlockPos(blockX, surfaceHeight - 1, blockZ);
+            return level.getFluidState(fallback).is(FluidTags.WATER) ? fallback : null;
+        }
+        net.minecraft.core.BlockPos cur = seed;
+        int maxClimb = Math.min(level.getMaxBuildHeight() - 1, cur.getY() + 64);
+        while (cur.getY() < maxClimb) {
+            net.minecraft.core.BlockPos above = cur.above();
+            if (level.getFluidState(above).is(FluidTags.WATER)) {
+                cur = above;
+            } else if (!level.getBlockState(above).isAir()
+                    && above.getY() < maxClimb
+                    && level.getFluidState(above.above()).is(FluidTags.WATER)) {
+                cur = above.above();
+            } else {
+                break;
+            }
+        }
+        return cur;
     }
 
     static int predictionTicks(Vec3 from, Vec3 to, double speed) {

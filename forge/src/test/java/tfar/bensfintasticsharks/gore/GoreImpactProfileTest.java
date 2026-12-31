@@ -7,7 +7,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GoreImpactProfileTest {
     private static final GoreDebugSettings.Settings DEFAULTS =
-            new GoreDebugSettings.Settings(14, 0.45F, 28, 0.85F, 36, 5, 0.48F, 120);
+            new GoreDebugSettings.Settings(14, 0.45F, 28, 0.85F, 240, 5, 0.48F, 120);
+
+    @Test
+    void sharkBiteBloodTrailLingersAtLeastTenSecondsByDefault() {
+        GoreImpactProfile bite = GoreImpactProfile.forKind(GoreImpactKind.BITE, GoreDebugSettings.current());
+        assertTrue(bite.woundLifetime() >= 200,
+                "Shark bite blood trail must linger for at least 10 seconds (200 ticks), actual=" + bite.woundLifetime());
+    }
 
     @Test
     void damageKindDistinguishesBitesThrashAndKills() {

@@ -14,6 +14,11 @@ public final class BfsRuntimeConfig {
     private static volatile boolean zippyThunderSoundEnabled = true;
     private static volatile float zippyThunderVolume = 1.2F;
 
+    private static volatile boolean sharkBleedEnabled = true;
+    private static volatile int sharkBleedDurationTicks = 240;
+    private static volatile int sharkBleedIntervalTicks = 40;
+    private static volatile float sharkBleedDamage = 1.0F;
+
     private BfsRuntimeConfig() {
     }
 
@@ -51,5 +56,28 @@ public final class BfsRuntimeConfig {
     public static void updateZippyThunder(boolean enabled, double volume) {
         zippyThunderSoundEnabled = enabled;
         zippyThunderVolume = (float) Math.max(0.0D, Math.min(4.0D, volume));
+    }
+
+    public static boolean sharkBleedEnabled() {
+        return sharkBleedEnabled;
+    }
+
+    public static int sharkBleedDurationTicks() {
+        return sharkBleedDurationTicks;
+    }
+
+    public static int sharkBleedIntervalTicks() {
+        return sharkBleedIntervalTicks;
+    }
+
+    public static float sharkBleedDamage() {
+        return sharkBleedDamage;
+    }
+
+    public static void updateSharkBleed(boolean enabled, int durationTicks, int intervalTicks, double damage) {
+        sharkBleedEnabled = enabled;
+        sharkBleedDurationTicks = Math.max(20, Math.min(1200, durationTicks));
+        sharkBleedIntervalTicks = Math.max(10, Math.min(200, intervalTicks));
+        sharkBleedDamage = (float) Math.max(0.1D, Math.min(20.0D, damage));
     }
 }

@@ -218,6 +218,7 @@ public class BensFintasticSharksForge {
 
     private void onPlayerRespawn(net.minecraftforge.event.entity.player.PlayerEvent.PlayerRespawnEvent event) {
         releaseGrabbedPlayer(event.getEntity());
+        tfar.bensfintasticsharks.gore.SharkBleedManager.clearEntity(event.getEntity());
         if (event.getEntity() instanceof ServerPlayer player) {
             BensFintasticSharks.PLAYER_FOUND_ENTITY.clearLook(player);
             DiveOxygenManager.syncNow(player);
@@ -283,6 +284,7 @@ public class BensFintasticSharksForge {
 
     private void onEntityLeaveLevel(EntityLeaveLevelEvent event) {
         Entity entity = event.getEntity();
+        tfar.bensfintasticsharks.gore.SharkBleedManager.clearEntity(entity);
         if (entity instanceof SharkGrabber grabber) {
             grabber.releaseGrabPassengers();
         } else if (entity.isPassenger() && event.getLevel() instanceof net.minecraft.server.level.ServerLevel level) {
@@ -299,6 +301,7 @@ public class BensFintasticSharksForge {
         DiveOxygenManager.resetDebugSettings();
         BensFintasticSharks.PLAYER_FOUND_ENTITY.clearAllLookProgress();
         GoreDebugSettings.reset();
+        tfar.bensfintasticsharks.gore.SharkBleedManager.clearAll();
         ChumScentRegistry.clearAll();
         TRACKED_CHUM_ITEMS.clear();
         for (net.minecraft.server.level.ServerLevel level : event.getServer().getAllLevels()) {
@@ -344,6 +347,7 @@ public class BensFintasticSharksForge {
     private void onChumLevelTick(TickEvent.LevelTickEvent event) {
         if (event.phase != TickEvent.Phase.END || event.level.isClientSide
                 || !(event.level instanceof net.minecraft.server.level.ServerLevel level)) return;
+        tfar.bensfintasticsharks.gore.SharkBleedManager.tickLevel(level);
         ChumScentRegistry.tickLevel(level);
         if (level.getGameTime() % 10 != 0) return;
         var ids = TRACKED_CHUM_ITEMS.get(level.dimension());
@@ -400,6 +404,7 @@ public class BensFintasticSharksForge {
 
     private void onLivingDeath(LivingDeathEvent event) {
         if (event.getEntity().level().isClientSide) return;
+        tfar.bensfintasticsharks.gore.SharkBleedManager.clearEntity(event.getEntity());
         if (event.getEntity() instanceof SharkGrabber grabber) {
             grabber.releaseGrabPassengers();
         } else if (event.getEntity().isPassenger()) {
@@ -430,6 +435,7 @@ public class BensFintasticSharksForge {
     }
 
     private void onLivingDamage(LivingDamageEvent event) {
+        if (tfar.bensfintasticsharks.gore.SharkBleedManager.isApplyingBleedDamage()) return;
         if (!(event.getSource().getEntity() instanceof AbstractSharkEntity<?> shark)) return;
         if (!(event.getEntity().level() instanceof net.minecraft.server.level.ServerLevel level)) return;
         boolean fatal = event.getEntity().getHealth() <= event.getAmount();
@@ -437,6 +443,11 @@ public class BensFintasticSharksForge {
                 && grabber.getGrabTimer() > 0 && event.getEntity().getVehicle() == shark;
         GoreNetworking.sendImpact(level, event.getEntity(),
                 tfar.bensfintasticsharks.gore.GoreImpactKind.forDamage(fatal, thrashing));
+        if (!fatal) {
+            tfar.bensfintasticsharks.gore.SharkBleedManager.applyBleed(event.getEntity());
+        } else {
+            tfar.bensfintasticsharks.gore.SharkBleedManager.clearEntity(event.getEntity());
+        }
     }
 
     private void onEntityMount(net.minecraftforge.event.entity.EntityMountEvent event) {

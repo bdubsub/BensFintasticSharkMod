@@ -104,7 +104,7 @@ public final class ClientGoreEffects {
                 TRAILS.remove(TRAILS.keySet().iterator().next());
             }
             TRAILS.put(target.getId(), new BloodTrail(target, target.position(), profile,
-                    level.getGameTime() + Math.min(60, profile.woundLifetime())));
+                    level.getGameTime() + Math.min(1200, profile.woundLifetime())));
         } else {
             TRAILS.remove(impact.targetEntityId());
         }
@@ -145,7 +145,7 @@ public final class ClientGoreEffects {
                 GoreImpactProfile profile = trail.profile;
                 RandomSource random = level.random;
                 int count = Math.min(3, Math.max(1, (int) Math.ceil(distance / 0.45D)));
-                int trailLifetime = Math.min(24, Math.max(14, profile.woundLifetime() / 2));
+                int trailLifetime = Math.min(24, Math.max(14, profile.woundLifetime() / 10));
                 float mistScale = profile.woundScale() * 0.55F;
                 for (int index = 1; index <= count; index++) {
                     double t = Math.min(1.0D, Math.max(0.0D,

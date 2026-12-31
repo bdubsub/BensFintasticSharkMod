@@ -122,6 +122,10 @@ public class BfsConfig {
         public final ForgeConfigSpec.DoubleValue sharkDamageMult;
         public final ForgeConfigSpec.DoubleValue jellyfishDamageMult;
         public final ForgeConfigSpec.DoubleValue orcaKnockbackResistance;
+        public final ForgeConfigSpec.BooleanValue sharkBleedEnabled;
+        public final ForgeConfigSpec.IntValue sharkBleedDurationTicks;
+        public final ForgeConfigSpec.IntValue sharkBleedIntervalTicks;
+        public final ForgeConfigSpec.DoubleValue sharkBleedDamage;
 
         public final ForgeConfigSpec.IntValue captainBenHatChestWeight;
 
@@ -312,6 +316,14 @@ public class BfsConfig {
             sharkDamageMult = b.defineInRange("shark_damage_mult", 1.0, 0.1, 5.0);
             jellyfishDamageMult = b.defineInRange("jellyfish_damage_mult", 1.0, 0.0, 5.0);
             orcaKnockbackResistance = b.defineInRange("orca_knockback_resistance", 0.4, 0.0, 1.0);
+            sharkBleedEnabled = b.comment("Apply slow lingering bleed damage over time after a shark bite.")
+                    .define("shark_bleed_enabled", true);
+            sharkBleedDurationTicks = b.comment("Duration in ticks of shark-bite bleeding (240 = 12 seconds).")
+                    .defineInRange("shark_bleed_duration_ticks", 240, 20, 1200);
+            sharkBleedIntervalTicks = b.comment("Ticks between each slow bleed damage pulse (40 = every 2 seconds).")
+                    .defineInRange("shark_bleed_interval_ticks", 40, 10, 200);
+            sharkBleedDamage = b.comment("Damage dealt per bleed pulse (1.0 = half a heart).")
+                    .defineInRange("shark_bleed_damage", 1.0, 0.1, 20.0);
             b.pop();
 
             b.push("structures");
@@ -352,6 +364,12 @@ public class BfsConfig {
         BfsRuntimeConfig.updateZippyThunder(
                 COMMON.zippyThunderSoundEnabled.get(),
                 COMMON.zippyThunderVolume.get()
+        );
+        BfsRuntimeConfig.updateSharkBleed(
+                COMMON.sharkBleedEnabled.get(),
+                COMMON.sharkBleedDurationTicks.get(),
+                COMMON.sharkBleedIntervalTicks.get(),
+                COMMON.sharkBleedDamage.get()
         );
     }
 }

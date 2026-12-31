@@ -2,6 +2,8 @@
 
 * [Project overview and setup](../README.md)
 * [Swimming speed and tilt tuning](debug-movement/documentation.md)
+* [Gore effects and controls](gore/documentation.md)
+* [Dive suit and oxygen controls](dive/documentation.md)
 * [Installed Forge compatibility fixture](test/packaged-compatibility.md)
 * [Gameplay and technical reference](../DOCUMENTATION.md)
 * [Release changelog](../CHANGELOG.md)

@@ -2,15 +2,20 @@ package tfar.bensfintasticsharks.entity;
 
 import com.mojang.serialization.Codec;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.game.ClientboundSetPassengersPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ByIdMap;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.util.random.SimpleWeightedRandomList;
 import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -27,14 +32,18 @@ import net.minecraft.world.phys.Vec3;
 import net.tslat.smartbrainlib.util.BrainUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import tfar.bensfintasticsharks.BensFintasticSharks;
 
 import java.util.Comparator;
 import java.util.List;
 import java.util.function.IntFunction;
 
-public class TigerSharkEntity extends AbstractSharkEntity<TigerSharkEntity> implements BfsVariantHolder {
+public class TigerSharkEntity extends AbstractSharkEntity<TigerSharkEntity>
+        implements BfsVariantHolder, SharkGrabber {
 
     private static final EntityDataAccessor<Integer> DATA_VARIANT =
+            SynchedEntityData.defineId(TigerSharkEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DATA_GRAB_TIMER =
             SynchedEntityData.defineId(TigerSharkEntity.class, EntityDataSerializers.INT);
 
     private static final SharkParams PARAMS = new SharkParams(
@@ -44,7 +53,7 @@ public class TigerSharkEntity extends AbstractSharkEntity<TigerSharkEntity> impl
             /* aggroSpeedMult       */ 1.05f,
             /* disengageDistance    */ 64.0f,
             /* disengageTimeoutTicks*/ 300,
-            /* biteCooldownTicks    */ 20,
+            /* biteCooldownTicks    */ 28,
             /* biteDamage           */ 4.0f
     );
 
@@ -56,6 +65,7 @@ public class TigerSharkEntity extends AbstractSharkEntity<TigerSharkEntity> impl
     private int approachRefreshCooldown;
     private int recentItemCooldown;
     private int biteFlash;
+    private int postGrabCooldown;
 
     protected TigerSharkEntity(EntityType<TigerSharkEntity> type, Level level) {
         super(type, level, PARAMS);
@@ -78,6 +88,7 @@ public class TigerSharkEntity extends AbstractSharkEntity<TigerSharkEntity> impl
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(DATA_VARIANT, 0);
+        this.entityData.define(DATA_GRAB_TIMER, 0);
     }
 
     /** Bug 5: true when name-tagged "Sandy" — the vanilla jeb_/Toast-style easter egg. */
@@ -132,12 +143,37 @@ public class TigerSharkEntity extends AbstractSharkEntity<TigerSharkEntity> impl
     // the shark with no path and making it appear stationary until the next roll.
     protected float wanderRadiusXZ() { return 32f; }
     @Override
-    protected float wanderRadiusY() { return 16f; }
+    protected float wanderRadiusY() { return 8f; }
+    @Override
+    protected int wanderWeight() { return 9; }
+    @Override
+    protected int idleWeight() { return 1; }
+    @Override
+    protected int idleMinTicks() { return 25; }
+    @Override
+    protected int idleMaxTicks() { return 50; }
 
     @Override
     protected void onSharkTick() {
-        super.onSharkTick();
         if (MovementIntentOverrides.active(this) || FollowMovementOwners.suppressOrdinary(this)) return;
+        if (getGrabTimer() > 0) {
+            if (!level().isClientSide) {
+                if (investigatedItem != null) {
+                    stopInvestigatingItem(false);
+                }
+                setTarget(null);
+                getNavigation().stop();
+            }
+            return;
+        }
+        if (postGrabCooldown > 0 && !isFleeing()) {
+            postGrabCooldown--;
+            if (!level().isClientSide) {
+                setTarget(null);
+            }
+            return;
+        }
+        super.onSharkTick();
         if (level().isClientSide) return;
         if (biteFlash > 0) biteFlash--;
         if (recentItemCooldown > 0 && --recentItemCooldown == 0) {
@@ -311,6 +347,90 @@ public class TigerSharkEntity extends AbstractSharkEntity<TigerSharkEntity> impl
 
     @Override public float bfsScaleMin() { return 0.85f; }
     @Override public float bfsScaleMax() { return 1.0f; }
+
+    public boolean canStartGrab() {
+        return getGrabTimer() <= 0 && postGrabCooldown <= 0 && getPassengers().isEmpty() && isInWaterOrBubble();
+    }
+
+    public void grabMob(LivingEntity target) {
+        if (target == null || !target.isAlive() || target.isPassenger() || !this.isInWaterOrBubble()) return;
+        if (!target.startRiding(this, true)) return;
+        this.setTarget(null);
+        setSharkState(SharkState.IDLE);
+        getNavigation().stop();
+        if (target instanceof ServerPlayer serverPlayer) {
+            serverPlayer.connection.send(new ClientboundSetPassengersPacket(this));
+        }
+        setGrabTimer(BensFintasticSharks.GRAB_TIMER);
+        postGrabCooldown = 20;
+    }
+
+    @Override
+    protected void positionRider(Entity passenger, MoveFunction moveFunction) {
+        Vec3 look = getLookAngle();
+        float distance = Math.max(1.35F, getBbWidth() * 0.72F);
+        int elapsed = BensFintasticSharks.GRAB_TIMER - getGrabTimer();
+        float angle = 32.0F * Mth.sin(elapsed * 0.62831855F);
+        double sin = Mth.sin(angle * Mth.DEG_TO_RAD);
+        double cos = Mth.cos(angle * Mth.DEG_TO_RAD);
+        double offsetX = distance * (look.x * cos - look.z * sin);
+        double offsetZ = distance * (look.x * sin + look.z * cos);
+        double y = getY() + getBbHeight() * 0.5D - passenger.getBbHeight() * 0.5D;
+        moveFunction.accept(passenger, getX() + offsetX, y, getZ() + offsetZ);
+    }
+
+    @Override
+    protected void customServerAiStep() {
+        super.customServerAiStep();
+        if (postGrabCooldown > 0 && isFleeing()) {
+            postGrabCooldown = 0;
+        }
+        int timer = getGrabTimer();
+        if (timer <= 0) return;
+        int next = timer - 1;
+        boolean livingPassenger = getPassengers().stream()
+                .anyMatch(passenger -> passenger instanceof LivingEntity living && living.isAlive());
+        boolean release = next <= 0 || !isAlive() || !isInWaterOrBubble() || !livingPassenger;
+        if (!release && next % 10 == 0) {
+            for (Entity passenger : getPassengers()) {
+                if (passenger instanceof LivingEntity living && living.isAlive()) {
+                    living.hurt(this.damageSources().mobAttack(this), 2.0F);
+                }
+            }
+        }
+        if (release) {
+            releaseGrabPassengers();
+        } else {
+            setGrabTimer(next);
+        }
+    }
+
+    private void setGrabTimer(int timer) {
+        entityData.set(DATA_GRAB_TIMER, Math.max(0, timer));
+    }
+
+    @Override
+    public int getGrabTimer() {
+        return entityData.get(DATA_GRAB_TIMER);
+    }
+
+    @Override
+    public void releaseGrabPassengers() {
+        setGrabTimer(0);
+        List<Entity> passengers = List.copyOf(getPassengers());
+        ejectPassengers();
+        for (Entity passenger : passengers) {
+            if (passenger instanceof ServerPlayer serverPlayer) {
+                serverPlayer.connection.send(new ClientboundSetPassengersPacket(this));
+            }
+        }
+    }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        releaseGrabPassengers();
+        super.remove(reason);
+    }
 
     @Override protected int biteImpactDelayTicks() {
         return TigerBiteTiming.impactDelayTicks();

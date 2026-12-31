@@ -29,11 +29,13 @@ class GoreDebugSettingsTest {
     }
 
     @Test
-    void resetRestoresSessionDefaults() {
+    void resetRestoresSessionDefaultsWithAtLeastTenSecondBloodTrail() {
         GoreDebugSettings.set("particle_count", 0);
         GoreDebugSettings.set("remains_scale", 3.5);
         GoreDebugSettings.reset();
-        assertEquals(new GoreDebugSettings.Settings(14, 0.45F, 28, 0.85F, 36, 5, 0.48F, 120),
+        assertEquals(new GoreDebugSettings.Settings(14, 0.45F, 28, 0.85F, 240, 5, 0.48F, 120),
                 GoreDebugSettings.current());
+        assertTrue(GoreDebugSettings.current().woundLifetime() >= 200,
+                "Default wound trail lifetime must linger for at least 10 seconds (200 ticks)");
     }
 }

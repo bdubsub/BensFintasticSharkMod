@@ -35,6 +35,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import tfar.bensfintasticsharks.debug.BfsDebugManager;
 import tfar.bensfintasticsharks.init.ModItems;
 import tfar.bensfintasticsharks.entity.FollowMovementOwners;
+import tfar.bensfintasticsharks.entity.PitchSwimmingNavigation;
 import net.tslat.smartbrainlib.api.core.SmartBrain;
 import net.tslat.smartbrainlib.api.SmartBrainOwner;
 
@@ -433,7 +434,9 @@ public final class BfsFollowManager {
             lease.ownedWalkTarget = new WalkTarget(owner, 1.0F, 1);
             mob.getBrain().setMemory(MemoryModuleType.WALK_TARGET, lease.ownedWalkTarget);
         }
-        boolean started = mob.getNavigation().moveTo(owner, 1.0D);
+        boolean started = mob.getNavigation().moveTo(owner, 1.0D)
+                || (mob.getNavigation() instanceof PitchSwimmingNavigation pitchNavigation
+                && pitchNavigation.requestedDestination() != null);
         lease.ownedPath = mob.getNavigation().getPath();
         lease.ownsNavigation = true;
         if (!started) transition(lease, owner, mob, "paused", "no_route");
@@ -517,7 +520,11 @@ public final class BfsFollowManager {
             }
             lease.dragonPhaseControlled = false;
         }
-        if (lease.ownsNavigation && mob.getNavigation().getPath() == lease.ownedPath) mob.getNavigation().stop();
+        if (lease.ownsNavigation && (mob.getNavigation().getPath() == lease.ownedPath
+                || (mob.getNavigation() instanceof PitchSwimmingNavigation pitchNavigation
+                && pitchNavigation.requestedDestination() != null))) {
+            mob.getNavigation().stop();
+        }
         lease.ownsNavigation = false;
         if (lease.ownsMoveControl) {
             mob.getMoveControl().setWantedPosition(mob.getX(), mob.getY(), mob.getZ(), 0.0D);

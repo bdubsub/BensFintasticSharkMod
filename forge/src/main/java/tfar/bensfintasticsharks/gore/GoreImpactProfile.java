@@ -11,11 +11,11 @@ public record GoreImpactProfile(int particleCount, float particleScale, int part
     public static GoreImpactProfile forKind(GoreImpactKind kind, GoreDebugSettings.Settings tuning) {
         return switch (kind) {
             case BITE -> resolve(tuning, 0.25D, 0.65D, 0.75D,
-                    0.25D, 0.08D, 0.025D, 0.8D, 0.8D, false);
+                    0.25D, 0.08D, 0.025D, 0.8D, 1.0D, false);
             case THRASH -> resolve(tuning, 0.75D, 1.0D, 1.25D,
-                    0.75D, 0.35D, 0.04D, 1.0D, 1.25D, false);
+                    0.75D, 0.35D, 0.04D, 1.0D, 1.15D, false);
             case THRASH_RELEASE -> resolve(tuning, 2.0D, 1.25D, 2.0D,
-                    2.0D, 0.7D, 0.07D, 1.35D, 2.0D, false);
+                    2.0D, 0.7D, 0.07D, 1.35D, 1.25D, false);
             case FATAL -> resolve(tuning, 3.0D, 1.35D, 4.0D,
                     3.0D, 1.0D, 0.11D, 1.0D, 1.0D, true);
         };

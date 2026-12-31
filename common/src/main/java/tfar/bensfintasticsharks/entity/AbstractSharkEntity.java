@@ -45,6 +45,9 @@ public abstract class AbstractSharkEntity<T extends AbstractSharkEntity<T>> exte
     private int ticksWithoutViableRoute;
     /** Consecutive ticks a shark has been horizontally blocked against terrain while chasing prey. */
     private int chaseTerrainStuckTicks;
+    private boolean avoidingPursuitObstacle;
+    private int avoidanceLateralSign;
+    private int avoidanceVerticalSign;
     private int biteCooldown;
     /**
      * Hunt cooldown countdown. While > 0, the shark will not scan for prey,
@@ -307,7 +310,10 @@ public abstract class AbstractSharkEntity<T extends AbstractSharkEntity<T>> exte
                 this.entityData.set(CHUM_SATIATED, false);
             }
         }
-        if (FollowMovementOwners.suppressOrdinary(this)) return;
+        if (FollowMovementOwners.suppressOrdinary(this)) {
+            startedInitialCruise = true;
+            return;
+        }
         // Land the scheduled bite at the visual peak of the animation.
         if (pendingBiteTicks > 0) {
             pendingBiteTicks--;
@@ -438,7 +444,10 @@ public abstract class AbstractSharkEntity<T extends AbstractSharkEntity<T>> exte
     protected void onSharkTick() {
         if (level().isClientSide) return;
         if (MovementIntentOverrides.active(this) || FollowMovementOwners.suppressOrdinary(this)
-                || BoatMovementOwners.suppressOrdinary(this)) return;
+                || BoatMovementOwners.suppressOrdinary(this)) {
+            startedInitialCruise = true;
+            return;
+        }
 
         // Sustained flight from a larger shark (Ben 0.19). While fleeing the shark neither
         // hunts nor chases — it just keeps re-pathing away every half-second until the timer
@@ -452,8 +461,9 @@ public abstract class AbstractSharkEntity<T extends AbstractSharkEntity<T>> exte
                 fleeFrom = null;
             } else {
                 if (tickCount % 10 == 0) {
-                    Vec3 away = position().subtract(from.position()).normalize().scale(12).add(position());
+                    Vec3 away = computeFleeDestination(from);
                     BrainUtils.setMemory(getBrain(), MemoryModuleType.WALK_TARGET, new WalkTarget(away, 1.5f, 1));
+                    getNavigation().moveTo(away.x, away.y, away.z, 1.5D);
                 }
                 return;
             }
@@ -522,6 +532,9 @@ public abstract class AbstractSharkEntity<T extends AbstractSharkEntity<T>> exte
             routeBlockedTarget = null;
             ticksWithoutViableRoute = 0;
             chaseTerrainStuckTicks = 0;
+            avoidingPursuitObstacle = false;
+            avoidanceLateralSign = 0;
+            avoidanceVerticalSign = 0;
         } else {
             double biteRange = biteRangeAgainst(tgt);
             inBiteRange = this.distanceToSqr(tgt) <= biteRange * biteRange;
@@ -579,20 +592,36 @@ public abstract class AbstractSharkEntity<T extends AbstractSharkEntity<T>> exte
             }
         }
         if (tgt != null && tgt.isAlive()) {
-            if ((tickCount + getId()) % 4 == 0) {
+            int refreshInterval = avoidingPursuitObstacle ? 2 : 4;
+            if ((tickCount + getId()) % refreshInterval == 0) {
                 if (!inBiteRange) {
                     Vec3 targetCenter = new Vec3(tgt.getX(), tgt.getY(0.5), tgt.getZ());
                     // A short lead keeps the waypoint ahead of lateral prey without making
-                    // erratic targets yank the path around. Four ticks is the refresh interval.
+                    // erratic targets yank the path around.
                     Vec3 chasePoint = targetCenter.add(tgt.getDeltaMovement().scale(2.0));
-                    // If currently pushing against a shallow seabed ridge, bias the waypoint upward
-                    // into open water so the shark crests the hill instead of grinding into blocks.
-                    if (chaseTerrainStuckTicks >= 4 && level().getFluidState(blockPosition().above()).is(net.minecraft.tags.FluidTags.WATER)) {
-                        chasePoint = chasePoint.add(0.0D, 1.5D, 0.0D);
+                    SharkPursuitObstacleAvoidance.AvoidanceResult avoidance =
+                            SharkPursuitObstacleAvoidance.resolvePursuitWaypoint(
+                                    this, chasePoint, avoidanceLateralSign, avoidanceVerticalSign);
+                    avoidingPursuitObstacle = avoidance.avoiding();
+                    if (avoidance.avoiding()) {
+                        if (avoidance.lateralSign() != 0) avoidanceLateralSign = avoidance.lateralSign();
+                        if (avoidance.verticalSign() != 0) avoidanceVerticalSign = avoidance.verticalSign();
+                        chasePoint = avoidance.waypoint();
+                    } else {
+                        avoidanceLateralSign = 0;
+                        avoidanceVerticalSign = 0;
+                        if (chaseTerrainStuckTicks >= 4
+                                && level().getFluidState(blockPosition().above()).is(net.minecraft.tags.FluidTags.WATER)) {
+                            chasePoint = chasePoint.add(0.0D, 1.5D, 0.0D);
+                        }
                     }
                     BrainUtils.setMemory(getBrain(), MemoryModuleType.WALK_TARGET,
                             new WalkTarget(chasePoint, params.aggroSpeedMult(), 1));
+                    if (avoidingPursuitObstacle) {
+                        getNavigation().moveTo(chasePoint.x, chasePoint.y, chasePoint.z, params.aggroSpeedMult());
+                    }
                 } else {
+                    avoidingPursuitObstacle = false;
                     // Drop any active walk target so the brain stops pushing the entity forward.
                     BrainUtils.clearMemory(getBrain(), MemoryModuleType.WALK_TARGET);
                 }
@@ -659,6 +688,17 @@ public abstract class AbstractSharkEntity<T extends AbstractSharkEntity<T>> exte
         // start attacking the shark that just hit them.
         if (attacker instanceof AbstractSharkEntity<?> otherShark
                 && otherShark.getType() == this.getType()) {
+            return wasHurt;
+        }
+
+        // Sharks stung by jellyfish leave the area instead of attacking the jellyfish back.
+        if (attacker instanceof JellyfishLike || source.getDirectEntity() instanceof JellyfishLike) {
+            if (this instanceof SharkGrabber grabber && grabber.getGrabTimer() > 0) {
+                grabber.releaseGrabPassengers();
+            }
+            pendingBiteTarget = null;
+            pendingBiteTicks = 0;
+            startFleeing(attacker);
             return wasHurt;
         }
 
@@ -745,8 +785,46 @@ public abstract class AbstractSharkEntity<T extends AbstractSharkEntity<T>> exte
         this.fleeTicks = 120;
         this.setTarget(null);
         setSharkState(SharkState.IDLE);
-        Vec3 away = position().subtract(from.position()).normalize().scale(12).add(position());
+        Vec3 away = computeFleeDestination(from);
         BrainUtils.setMemory(getBrain(), MemoryModuleType.WALK_TARGET, new WalkTarget(away, 1.5f, 1));
+        getNavigation().moveTo(away.x, away.y, away.z, 1.5D);
+    }
+
+    private Vec3 computeFleeDestination(LivingEntity from) {
+        Vec3 rawAway = position().subtract(from.position());
+        Vec3 horiz = new Vec3(rawAway.x, 0.0D, rawAway.z);
+        if (horiz.lengthSqr() < 1.0e-4D) {
+            horiz = AquaticMovement.forwardVector(getYRot(), 0.0F);
+            if (horiz.lengthSqr() < 1.0e-4D) {
+                double angle = getRandom().nextDouble() * Math.PI * 2.0D;
+                horiz = new Vec3(Math.cos(angle), 0.0D, Math.sin(angle));
+            }
+        } else {
+            horiz = horiz.normalize();
+        }
+        double[] turns = {0.0D, Math.PI / 5.0D, -Math.PI / 5.0D, Math.PI * 2.0D / 5.0D,
+                -Math.PI * 2.0D / 5.0D, Math.PI * 3.0D / 4.0D, -Math.PI * 3.0D / 4.0D, Math.PI};
+        for (double turn : turns) {
+            double cos = Math.cos(turn);
+            double sin = Math.sin(turn);
+            Vec3 dir = new Vec3(horiz.x * cos - horiz.z * sin, 0.0D, horiz.x * sin + horiz.z * cos);
+            Vec3 candidate = position().add(dir.scale(14.0D));
+            if (SharkPursuitObstacleAvoidance.isSweptCorridorClear(this, position(),
+                    position().add(dir.scale(4.5D)))
+                    && level().getFluidState(BlockPos.containing(candidate)).is(net.minecraft.tags.FluidTags.WATER)) {
+                return candidate;
+            }
+        }
+        for (double turn : turns) {
+            double cos = Math.cos(turn);
+            double sin = Math.sin(turn);
+            Vec3 dir = new Vec3(horiz.x * cos - horiz.z * sin, 0.0D, horiz.x * sin + horiz.z * cos);
+            Vec3 candidate = position().add(dir.scale(10.0D));
+            if (level().getFluidState(BlockPos.containing(candidate)).is(net.minecraft.tags.FluidTags.WATER)) {
+                return candidate;
+            }
+        }
+        return position().add(horiz.scale(10.0D));
     }
 
     /** True while this shark is actively fleeing a larger one (used by species tick hooks). */

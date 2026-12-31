@@ -8,6 +8,7 @@ import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.core.animation.Animation;
 import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.RawAnimation;
+import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class OrcaEntityForge extends OrcaEntity implements GeoEntity {
@@ -34,10 +35,11 @@ public class OrcaEntityForge extends OrcaEntity implements GeoEntity {
         visuallyStillTicks = getDeltaMovement().lengthSqr() < 4.0e-4
                 ? Math.min(visuallyStillTicks + 1, 40)
                 : 0;
-        if (!level().isClientSide && isBreaching() && !breachQueued) {
+        boolean canAnimateBreach = isBreaching() && (isInWaterOrBubble() || !onGround());
+        if (!level().isClientSide && canAnimateBreach && !breachQueued) {
             triggerAnim("controller", "breach");
             breachQueued = true;
-        } else if (!isBreaching()) {
+        } else if (!canAnimateBreach) {
             breachQueued = false;
         }
     }
@@ -46,7 +48,13 @@ public class OrcaEntityForge extends OrcaEntity implements GeoEntity {
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, "controller", 5, event -> {
             if (!this.isInWaterOrBubble() && (this.onGround() || !this.isBreaching())) {
+                if (event.getController().isPlayingTriggeredAnimation()) {
+                    return PlayState.STOP;
+                }
                 return event.setAndContinue(BEACHED);
+            }
+            if (event.getController().isPlayingTriggeredAnimation()) {
+                return PlayState.CONTINUE;
             }
             if (visuallyStillTicks >= 20) {
                 return event.setAndContinue(IDLE);
@@ -56,6 +64,7 @@ public class OrcaEntityForge extends OrcaEntity implements GeoEntity {
             }
             return event.setAndContinue(SWIM);
         })
+                .receiveTriggeredAnimations()
                 .triggerableAnim("breach", BREACH)
                 .triggerableAnim("bite", BITE)
                 .triggerableAnim("thrash", THRASH));

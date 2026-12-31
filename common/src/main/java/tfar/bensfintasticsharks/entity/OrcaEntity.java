@@ -145,12 +145,25 @@ public class OrcaEntity extends BfsAquaticEntity<OrcaEntity> implements BfsVaria
     @Override
     protected int idleWeight() { return 1; }
 
+    public static boolean canTriggerSurfaceBreach(boolean inWater, boolean onGround, int blockY, int surfaceY) {
+        return EntityAnimationPredicates.canOrcaTriggerSurfaceBreach(inWater, onGround, blockY, surfaceY);
+    }
+
     @Override
     public void tick() {
         super.tick();
         if (level().isClientSide) return;
         if (MovementIntentOverrides.active(this)) return;
         if (!(level() instanceof ServerLevel sl)) return;
+        if (!isInWaterOrBubble()) {
+            if (onGround()) {
+                breachTicks = 0;
+                airTicks = Math.max(airTicks, 200);
+            } else if (breachTicks > 0) {
+                breachTicks--;
+            }
+            return;
+        }
         if (breachTicks > 0) breachTicks--;
         if (airTicks > 0) { airTicks--; return; }
         BlockPos here = blockPosition();
@@ -160,16 +173,14 @@ public class OrcaEntity extends BfsAquaticEntity<OrcaEntity> implements BfsVaria
             // 0.18 — stronger run-up (0.14 → 0.22) so the orca reaches the surface with speed.
             setDeltaMovement(v.x, Math.max(v.y, 0.22), v.z);
         }
-        if (!isInWater() || here.getY() >= surface - 1) {
+        if (canTriggerSurfaceBreach(isInWater(), onGround(), here.getY(), surface)) {
             // Breach: launch up out of the water and fire the one-shot breach animation
             // (OrcaEntityForge.tick() reads isBreaching() and triggers it for all clients).
-            if (isInWater()) {
-                Vec3 v = getDeltaMovement();
-                // 0.18 — Ben: "it barely breaches the surface." 0.7 b/t apexed ~3 blocks,
-                // which an orca-sized body barely clears. 1.05 b/t apexes ~6.5 blocks
-                // (height ≈ v²/(2×0.08)) — a proper full-body breach.
-                setDeltaMovement(v.x, 1.05, v.z);
-            }
+            Vec3 v = getDeltaMovement();
+            // 0.18 — Ben: "it barely breaches the surface." 0.7 b/t apexed ~3 blocks,
+            // which an orca-sized body barely clears. 1.05 b/t apexes ~6.5 blocks
+            // (height ≈ v²/(2×0.08)) — a proper full-body breach.
+            setDeltaMovement(v.x, 1.05, v.z);
             breachTicks = 30;
             sl.sendParticles(ParticleTypes.BUBBLE_COLUMN_UP, getX(), getY() + 1.5, getZ(),
                     10, 0.3, 0.3, 0.3, 0.0);

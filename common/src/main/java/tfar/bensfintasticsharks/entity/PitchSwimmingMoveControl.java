@@ -825,11 +825,11 @@ public class PitchSwimmingMoveControl extends MoveControl {
         speed = Math.min(speed, requested.length());
         Vec3 powered = scaleToMagnitude(requested, speed);
         if (!clearSegment(mob.position(), mob.position().add(powered))) {
-            if (mob instanceof AbstractSharkEntity<?> && powered.y > 0.0D) {
+            if (mob instanceof AbstractSharkEntity<?> && Math.abs(powered.y) > 1.0e-6D) {
                 Vec3 leveled = new Vec3(powered.x, 0.0D, powered.z);
                 if (leveled.lengthSqr() > 1.0e-8 && clearSegment(mob.position(), mob.position().add(leveled))) {
                     powered = leveled;
-                    if (mob.getXRot() < 0.0F) {
+                    if ((powered.y >= 0.0D && mob.getXRot() < 0.0F) || mob.getXRot() > 0.0F) {
                         var levelStep = SpeciesSettingsService.hasTiltProfile(mob)
                                 ? tunedPitchStep(mob.getXRot(), pitchRate, 0.0F)
                                 : AquaticMovement.stepPitch(mob.getXRot(), pitchRate, 0.0F);

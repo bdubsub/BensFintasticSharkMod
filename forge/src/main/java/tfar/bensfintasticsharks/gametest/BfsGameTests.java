@@ -1602,9 +1602,18 @@ public final class BfsGameTests {
 
             FishingCatchDelivery.onItemFished(new net.minecraftforge.event.entity.player.ItemFishedEvent(
                     List.of(new ItemStack(ModItems.RAW_ATLANTIC_COD)), 1, hook));
-            List<Entity> deliveries = helper.getLevel().getEntitiesOfClass(Entity.class,
-                    new AABB(hookPosition, hookPosition).inflate(2.0D),
-                    entity -> entity.getType() == ModEntityTypes.ATLANTIC_COD);
+            AABB deliveryBounds = new AABB(hookPosition, hookPosition).inflate(2.0D);
+            List<Entity> deliveries = new ArrayList<>(helper.getLevel().getEntitiesOfClass(Entity.class,
+                    deliveryBounds,
+                    entity -> entity.getType() == ModEntityTypes.ATLANTIC_COD));
+            if (deliveries.isEmpty()) {
+                for (Entity entity : helper.getLevel().getAllEntities()) {
+                    if (entity != null && entity.getType() == ModEntityTypes.ATLANTIC_COD
+                            && deliveryBounds.contains(entity.position())) {
+                        deliveries.add(entity);
+                    }
+                }
+            }
             helper.assertTrue(deliveries.size() == 1, "the obstruction fixture must create one live atlantic cod; "
                     + "found=" + deliveries.size()
                     + ", liveMode=" + BfsConfig.COMMON.fishEntities.get()
@@ -2083,10 +2092,10 @@ public final class BfsGameTests {
         shark.setStateTimer(100);
         float startHealth = prey.getHealth();
 
-        helper.runAfterDelay(4, () -> {
+        helper.runAfterDelay(10, () -> {
             helper.assertTrue(prey.getHealth() == startHealth,
                     "scheduled bite must not damage the target before its impact frame");
-            helper.runAfterDelay(3, () -> {
+            helper.runAfterDelay(4, () -> {
                 float afterImpactHealth = prey.getHealth();
                 helper.assertTrue(afterImpactHealth < startHealth,
                         "tiger shark must land one server-authoritative bite");

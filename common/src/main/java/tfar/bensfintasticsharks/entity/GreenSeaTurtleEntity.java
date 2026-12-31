@@ -1,5 +1,6 @@
 package tfar.bensfintasticsharks.entity;
 
+import com.mojang.datafixers.util.Pair;
 import net.minecraft.core.Holder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -10,6 +11,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.control.SmoothSwimmingMoveControl;
 import net.minecraft.world.entity.ai.navigation.AmphibiousPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.level.Level;
@@ -19,6 +21,14 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.TurtleEggBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import net.tslat.smartbrainlib.api.core.BrainActivityGroup;
+import net.tslat.smartbrainlib.api.core.behaviour.FirstApplicableBehaviour;
+import net.tslat.smartbrainlib.api.core.behaviour.OneRandomBehaviour;
+import net.tslat.smartbrainlib.api.core.behaviour.custom.misc.Idle;
+import net.tslat.smartbrainlib.api.core.behaviour.custom.path.SetRandomSwimTarget;
+import net.tslat.smartbrainlib.api.core.behaviour.custom.path.SetRandomWalkTarget;
+import net.tslat.smartbrainlib.api.core.behaviour.custom.target.SetPlayerLookTarget;
+import net.tslat.smartbrainlib.api.core.behaviour.custom.target.SetRandomLookTarget;
 import org.jetbrains.annotations.NotNull;
 
 public class GreenSeaTurtleEntity extends BfsAquaticEntity<GreenSeaTurtleEntity> implements BfsVariantHolder {
@@ -33,6 +43,7 @@ public class GreenSeaTurtleEntity extends BfsAquaticEntity<GreenSeaTurtleEntity>
 
     protected GreenSeaTurtleEntity(EntityType<GreenSeaTurtleEntity> type, Level level) {
         super(type, level);
+        this.moveControl = new SmoothSwimmingMoveControl(this, 85, 10, 1f / 8f, 0.16f, false);
         this.setMaxUpStep(1);
     }
 
@@ -81,6 +92,21 @@ public class GreenSeaTurtleEntity extends BfsAquaticEntity<GreenSeaTurtleEntity>
     @Override
     protected @NotNull PathNavigation createNavigation(@NotNull Level level) {
         return new AmphibiousPathNavigation(this, level);
+    }
+
+    @Override
+    public BrainActivityGroup<? extends GreenSeaTurtleEntity> getIdleTasks() {
+        return BrainActivityGroup.idleTasks(
+                new FirstApplicableBehaviour<>(
+                        new SetPlayerLookTarget<>(),
+                        new SetRandomLookTarget<>()
+                ),
+                new OneRandomBehaviour<>(
+                        Pair.of(new SetRandomSwimTarget<GreenSeaTurtleEntity>().setRadius(wanderRadiusXZ(), wanderRadiusY()), wanderWeight()),
+                        Pair.of(new SetRandomWalkTarget<GreenSeaTurtleEntity>().setRadius(10, 4), 4),
+                        Pair.of(new Idle<GreenSeaTurtleEntity>().runFor(entity -> entity.getRandom().nextInt(idleMinTicks(), idleMaxTicks() + 1)), idleWeight())
+                )
+        );
     }
 
     @Override
@@ -143,19 +169,41 @@ public class GreenSeaTurtleEntity extends BfsAquaticEntity<GreenSeaTurtleEntity>
         // nearby block to crawl to so the crawl animation has something to drive it.
         if (level().isClientSide) return;
         if (this.isInWater()) return;
-        if (!this.onGround()) return;
-        if (this.tickCount % 100 != ((this.getId() & 0x1F) % 100)) return;
-        if (net.tslat.smartbrainlib.util.BrainUtils.hasMemory(getBrain(),
+        if (!this.onGround() || isBasking()) return;
+        if (this.tickCount % 40 != ((this.getId() & 0x1F) % 40)) return;
+        if (!getNavigation().isDone() || net.tslat.smartbrainlib.util.BrainUtils.hasMemory(getBrain(),
                 net.minecraft.world.entity.ai.memory.MemoryModuleType.WALK_TARGET)) return;
-        // Pick a land target 4-10 blocks away.
-        double angle = getRandom().nextFloat() * Math.PI * 2;
-        double dist = 4 + getRandom().nextFloat() * 6;
-        double tx = getX() + Math.cos(angle) * dist;
-        double tz = getZ() + Math.sin(angle) * dist;
-        Vec3 target = new Vec3(tx, getY(), tz);
-        net.tslat.smartbrainlib.util.BrainUtils.setMemory(getBrain(),
-                net.minecraft.world.entity.ai.memory.MemoryModuleType.WALK_TARGET,
-                new net.minecraft.world.entity.ai.memory.WalkTarget(target, 0.6f, 1));
+        // Pick a walkable land surface target 4-10 blocks away.
+        for (int attempt = 0; attempt < 6; attempt++) {
+            double angle = getRandom().nextFloat() * Math.PI * 2;
+            double dist = 4 + getRandom().nextFloat() * 6;
+            int tx = net.minecraft.util.Mth.floor(getX() + Math.cos(angle) * dist);
+            int tz = net.minecraft.util.Mth.floor(getZ() + Math.sin(angle) * dist);
+            BlockPos ground = findWalkableLandPos(tx, blockPosition().getY(), tz);
+            if (ground != null) {
+                Vec3 target = Vec3.atBottomCenterOf(ground);
+                net.tslat.smartbrainlib.util.BrainUtils.setMemory(getBrain(),
+                        net.minecraft.world.entity.ai.memory.MemoryModuleType.WALK_TARGET,
+                        new net.minecraft.world.entity.ai.memory.WalkTarget(target, 0.85f, 1));
+                getNavigation().moveTo(target.x, target.y, target.z, 0.85D);
+                break;
+            }
+        }
+    }
+
+    @org.jetbrains.annotations.Nullable
+    private BlockPos findWalkableLandPos(int x, int baseY, int z) {
+        for (int dy = 2; dy >= -3; dy--) {
+            BlockPos candidate = new BlockPos(x, baseY + dy, z);
+            BlockState state = level().getBlockState(candidate);
+            BlockState below = level().getBlockState(candidate.below());
+            if (state.getCollisionShape(level(), candidate).isEmpty()
+                    && level().getFluidState(candidate).isEmpty()
+                    && !below.getCollisionShape(level(), candidate.below()).isEmpty()) {
+                return candidate;
+            }
+        }
+        return null;
     }
 
     private boolean isOnBeachSand(ServerLevel sl) {
@@ -178,6 +226,13 @@ public class GreenSeaTurtleEntity extends BfsAquaticEntity<GreenSeaTurtleEntity>
         super.aiStep();
         if (level().isClientSide) return;
         if (MovementIntentOverrides.active(this)) return;
+        boolean activelyCrawlingOnLand = !this.isInWater() && (!this.getNavigation().isDone()
+                || net.tslat.smartbrainlib.util.BrainUtils.hasMemory(getBrain(),
+                net.minecraft.world.entity.ai.memory.MemoryModuleType.WALK_TARGET));
+        if (activelyCrawlingOnLand) {
+            basksTicks = 0;
+            return;
+        }
         if (basksTicks > 0) {
             basksTicks--;
             setDeltaMovement(getDeltaMovement().scale(0.5));

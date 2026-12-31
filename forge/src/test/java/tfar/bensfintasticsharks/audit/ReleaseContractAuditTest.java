@@ -620,8 +620,8 @@ class ReleaseContractAuditTest {
     @Test
     void grabbersUseAuthoritativeBoundedCleanup() throws IOException {
         for (String file : List.of("GreatWhiteSharkEntity.java", "GreatHammerheadSharkEntity.java",
-                "ShortfinMakoSharkEntity.java", "OceanicWhitetipSharkEntity.java",
-                "BlacktipReefSharkEntity.java")) {
+                "ShortfinMakoSharkEntity.java", "TigerSharkEntity.java",
+                "OceanicWhitetipSharkEntity.java", "BlacktipReefSharkEntity.java")) {
             String source = Files.readString(ROOT.resolve("common/src/main/java/tfar/bensfintasticsharks/entity/" + file));
             assertTrue(source.contains("startRiding(this, true)"), file);
             assertTrue(source.contains("isInWaterOrBubble()"), file);
