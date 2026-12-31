@@ -1,16 +1,11 @@
 # Changelog
 
-## 1.0-rc.6
+## 1.0-rc.7
 
-This release candidate targets Minecraft 1.20.1 and Forge 47.2.0 and addresses Capitán Ben's RC5 feedback, animation Molang fixes, armor model and stand fixes, drowning and shark chase improvements, seabed tooth pose variety, and configurable gameplay options.
+This release candidate targets Minecraft 1.20.1 and Forge 47.2.0 and addresses Capitán Ben's RC6 feedback, lingering shark-bite blood trails and bleed damage over time, Green Sea Turtle land crawling, beached Orca animation fixes, Tiger Shark bite timing, prey grab/thrash, and idle transitions, shark flee reactions to jellyfish stings, and proactive obstacle routing during shark pursuits.
 
 ### Bug Fixes
 
-* **Frozen mob animations (`q.anim_time` → `query.anim_time`):** Replaced all 300 Bedrock `q.anim_time` shorthand references with GeckoLib 4's `query.anim_time` across 10 entity animation packs (fixing frozen swimming animations on Harbor Seal, Tiger Shark, Sand Tiger Shark, and Green Sea Turtle, plus partial Molang freezes on Orca, American Lobster, Bottlenose Dolphin, Blacktip Reef Shark, and Giant Moray Eel), tightened Green Sea Turtle's swim transition threshold, and added a contract test preventing future `q.anim_time` regressions.
-* **Male Orca beached dorsal fin pivot:** Moved `DorsalFin`'s pivot in `orca.geo.json` from the fin tip (`y = 62.55`) down to the fin base (`y = 32.15`, matching `orca_female.geo.json`) so the dorsal fin flops naturally when beached.
-* **Dive Armor z-fighting:** Offset coplanar faces on the brass collar (`armorBody[0]`), oxygen tank manifold and connector (`armorBody[8/9]`), and helmet cheek vents (`armorHead[3/8]`) in `dive_armor.geo.json`.
-* **Dive Armor drowning when oxygen depletes:** Stopped `DiveOxygenManager` from resetting negative `airSupply` back to `0` once the dive suit reserve hits empty, allowing vanilla drowning damage to trigger normally.
-* **Prismarine Armor chestplate shoulders on Armor Stands:** Kept Forge's armor-layer `HumanoidModel` on `ArmorStand` entities so default armless armor stands render both chestplate shoulder pauldrons.
 * **Lingering shark-bite blood trails & slow bleed damage over time:** Raised default `wound_lifetime` from `36` ticks (`1.8s`) to `240` ticks (`12s`, `276t` on thrash and `300t` on thrash release), removed the 3-second (`60`-tick) client wound-emitter clamp in `ClientGoreEffects`, and added server-side slow bleed damage over time after nonfatal shark bites (`SharkBleedManager`, `1.0` knockback-free damage every `40` ticks for `240` ticks by default).
 * **Green Sea Turtle crawling on land:** Enabled out-of-water movement (`outsideWaterSpeedModifier = 0.16`) on `GreenSeaTurtleEntity`'s `SmoothSwimmingMoveControl`, added surface-snapped land wandering and `SetRandomWalkTarget` idle tasks without basking damping during active land walks, and updated `GreenSeaTurtleEntityForge` to detect client position interpolation so `animation.green_sea_turtle.crawl_new` plays smoothly on land.
 * **Beached Orcas performing breach animations on land:** Gated `OrcaEntity` surface breaches strictly on `inWater && !onGround` (keeping existing Orca AI unchanged), cleared `breachTicks` while grounded out of water, gated triggered breach animations in `OrcaEntityForge`, and enabled `.receiveTriggeredAnimations()` so landing on dry ground immediately transitions to `beached3`.
@@ -22,6 +17,22 @@ This release candidate targets Minecraft 1.20.1 and Forge 47.2.0 and addresses C
 ### Added and Changed
 
 * **Configurable shark-bite bleed settings (`[combat]`):** Added `shark_bleed_enabled` (`true`), `shark_bleed_duration_ticks` (`240`), `shark_bleed_interval_ticks` (`40`), and `shark_bleed_damage` (`1.0`) in `bensfintasticsharks-common.toml`.
+
+## 1.0-rc.6
+
+This release candidate targets Minecraft 1.20.1 and Forge 47.2.0 and addresses Capitán Ben's RC5 feedback, animation Molang fixes, armor model and stand fixes, drowning and shark chase improvements, seabed tooth pose variety, and configurable gameplay options.
+
+### Bug Fixes
+
+* **Frozen mob animations (`q.anim_time` → `query.anim_time`):** Replaced all 300 Bedrock `q.anim_time` shorthand references with GeckoLib 4's `query.anim_time` across 10 entity animation packs (fixing frozen swimming animations on Harbor Seal, Tiger Shark, Sand Tiger Shark, and Green Sea Turtle, plus partial Molang freezes on Orca, American Lobster, Bottlenose Dolphin, Blacktip Reef Shark, and Giant Moray Eel), tightened Green Sea Turtle's swim transition threshold, and added a contract test preventing future `q.anim_time` regressions.
+* **Male Orca beached dorsal fin pivot:** Moved `DorsalFin`'s pivot in `orca.geo.json` from the fin tip (`y = 62.55`) down to the fin base (`y = 32.15`, matching `orca_female.geo.json`) so the dorsal fin flops naturally when beached.
+* **Dive Armor z-fighting:** Offset coplanar faces on the brass collar (`armorBody[0]`), oxygen tank manifold and connector (`armorBody[8/9]`), and helmet cheek vents (`armorHead[3/8]`) in `dive_armor.geo.json`.
+* **Dive Armor drowning when oxygen depletes:** Stopped `DiveOxygenManager` from resetting negative `airSupply` back to `0` once the dive suit reserve hits empty, allowing vanilla drowning damage to trigger normally.
+* **Prismarine Armor chestplate shoulders on Armor Stands:** Kept Forge's armor-layer `HumanoidModel` on `ArmorStand` entities so default armless armor stands render both chestplate shoulder pauldrons.
+* **Sharks stuck on shallow seafloor hills while chasing prey:** Added upward obstacle-cresting lift and waypoint bias on horizontal water collisions with open water overhead, plus a 2-second stall disengage toward deeper water.
+
+### Added and Changed
+
 * **Shed Shark Tooth seabed pose variety & config:** Expanded `ShedSharkToothBlock` to 4 poses (`angled_left`, `angled_right`, `steep`, `flat`) across 4 compass facings (16 natural seabed orientations, 18 new 3D voxel models) and added `[tooth_shedding]` server config options (`enabled`, `chance`, `cooldown_ticks`, `max_depth`).
 * **Mob-size-scaled blood explosions & config:** Scaled blood burst particle counts, remains chunk counts, size, and spread across `SMALL`, `MEDIUM`, `LARGE`, and `HUGE` mob size tiers, toggleable via `scaleBloodByMobSize` in `bfs-client.toml`.
 * **Zippy attack thunder sound & config:** Added `LIGHTNING_BOLT_THUNDER` + `LIGHTNING_BOLT_IMPACT` sound effects when the Zippy Common Thresher Shark variant lands an attack, configurable via `[audio]` (`zippy_thunder_sound_enabled`, `zippy_thunder_volume`).
